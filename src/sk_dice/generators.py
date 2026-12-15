@@ -30,7 +30,8 @@ from .space import PRECISION, Space
 
 GENERATORS = ("dice_random", "dice_genetic", "dice_random_m", "dice_filter")  # G2 set (default of g2_generate)
 SK_GENERATORS = ("sk_dice", "sk_dice_k1", "sk_dice_k12")                         # G4: knowledge map T
-ALL_GENERATORS = GENERATORS + SK_GENERATORS
+SENSITIVITY_GENERATORS = ("dice_genetic_patched",)                                # G5: mutation uniform(lo, hi)
+ALL_GENERATORS = GENERATORS + SK_GENERATORS + SENSITIVITY_GENERATORS
 MATCHED = ("dice_random_m", "dice_filter") + SK_GENERATORS
 SK_RULES = {"sk_dice": ("K1", "K2", "K3"), "sk_dice_k1": ("K1",), "sk_dice_k12": ("K1", "K2")}
 SAMPLE_SIZE = 100
@@ -80,11 +81,13 @@ class DiceRunner:
                             continuous_features_precision=prec)
         self.wrapper = LedgerModel(feats)
         model = dice_ml.Model(model=self.wrapper, backend="sklearn", model_type="classifier")
-        method = "genetic" if generator == "dice_genetic" else "random"
+        method = "genetic" if generator.startswith("dice_genetic") else "random"
         self.explainer = dice_ml.Dice(data, model, method=method)
         self.setup_rows_model = 0
         if method == "genetic":
             self._patch_kdtree()
+        if generator == "dice_genetic_patched":
+            self._patch_mutation()
 
     # KD-tree predictions on train are query-independent setup cost; cache once per model.
     def _patch_kdtree(self):
@@ -105,6 +108,37 @@ class DiceRunner:
 
         self.explainer.build_KD_tree = build
 
+    def _patch_mutation(self):
+        """Sensitivity only (00 §6): DiCE 0.12 mutates continuous genes with uniform(lo, lo) (PR #472).
+        Patched: uniform(lo, hi), rounded to the feature's decimal precision (as DiCE's own random init does),
+        so mutated states stay on the canonical grid. Everything else is the released mate()."""
+        ex = self.explainer
+        di = ex.data_interface
+        prec = di.get_decimal_precisions()
+
+        def mate(k1, k2, features_to_vary, query_instance):
+            one_init = np.zeros(di.number_of_features)
+            for j in range(di.number_of_features):
+                gp1, gp2 = k1[j], k2[j]
+                feat_name = di.feature_names[j]
+                prob = random.random()
+                if prob < 0.40:
+                    one_init[j] = gp1
+                elif prob < 0.80:
+                    one_init[j] = gp2
+                else:
+                    if feat_name in features_to_vary:
+                        if feat_name in di.continuous_feature_names:
+                            lo, hi = ex.feature_range[feat_name][0], ex.feature_range[feat_name][1]
+                            one_init[j] = np.round(np.random.uniform(lo, hi), prec[j])
+                        else:
+                            one_init[j] = np.random.choice(ex.feature_range[feat_name])
+                    else:
+                        one_init[j] = query_instance[j]
+            return one_init
+
+        ex.mate = mate
+
     def _model_fn(self, X: np.ndarray) -> np.ndarray:
         return self.fitted.proba(self.space.frame(X), "child")
 
@@ -118,7 +152,7 @@ class DiceRunner:
         self.wrapper.ledger = ledger
         q = self.space.frame(x_query)
         kw = dict(total_CFs=self.total_cfs, desired_class=0, features_to_vary=list(self.space.mutable), verbose=False)
-        if self.generator != "dice_genetic":
+        if not self.generator.startswith("dice_genetic"):
             kw.update(sample_size=SAMPLE_SIZE, random_seed=int(rng_seed))
         if self.generator in MATCHED:
             kw["posthoc_sparsity_param"] = None

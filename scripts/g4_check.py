@@ -5,7 +5,8 @@ python scripts/g2_generate.py --run outputs/g2/J --smoke --workers 12 --generato
 python scripts/g4_check.py --run outputs/g2/J --verify --out reports/g4
 Checks: model file hashes unchanged; 100% of sk_dice evaluated candidates and returned CFs satisfy K1-K3 (and V);
 ablations violate only the expected rule types; determinism (re-run of 2 queries per model equals the smoke
-records); budget fields present; same raw candidate stream as dice_random_m (one query per model).
+records); budget fields present; same raw candidate stream as dice_random_m (one query per model), checked as
+common-prefix equality on the batches both generated (stopping points may differ; they are not forced to match).
 """
 from __future__ import annotations
 

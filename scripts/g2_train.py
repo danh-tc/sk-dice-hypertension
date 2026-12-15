@@ -45,11 +45,12 @@ def main():
     ap.add_argument("--out", default="outputs/g2")
     ap.add_argument("--config", default=str(ROOT / "configs/protocol_v1.yaml"))
     ap.add_argument("--paq-only", action="store_true", help="only if SMOKING were HOLD at G1 (it is GO)")
+    ap.add_argument("--tag", default=None, help="cohort file tag (default full / paq_only); G5 sensitivity: nopreg, dbp0keep")
     a = ap.parse_args()
 
     cfg = yaml.safe_load(open(a.config))
     use_smoking = not a.paq_only
-    tag = "full" if use_smoking else "paq_only"
+    tag = a.tag or ("full" if use_smoking else "paq_only")
     data_path = Path(a.processed) / f"cohort_{a.cycle}_{tag}.csv.gz"
     df = pd.read_csv(data_path)
     F, C = canonical_features(use_smoking), children(use_smoking)

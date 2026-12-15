@@ -58,7 +58,7 @@ def _load(run: str, processed: str, clf: str, enc: str, seed: int, gen: str, cap
     return _CACHE[key]
 
 
-def task(run, processed, clf, enc, seed, gen, cap, seqns, path):
+def task(run, processed, clf, enc, seed, gen, cap, seqns, path, keep_all=False):
     runner, sp, test = _load(run, processed, clf, enc, seed, gen, cap)
     recs, t0 = [], time.time()
     for s in seqns:
@@ -66,7 +66,7 @@ def task(run, processed, clf, enc, seed, gen, cap, seqns, path):
         out = runner.run(x, seed * 1_000_000 + int(s))
         r = summarize(sp, x, out)
         r.update(clf=clf, encoding=enc, seed=seed, generator=gen, SEQN=int(s), query=x)
-        if gen in KEEP_LOG:
+        if keep_all or gen in KEEP_LOG:
             r["log_X"] = out["ledger"].log_X.astype(np.float32)
             r["log_p"] = out["ledger"].log_p.astype(np.float32)
         recs.append(r)
@@ -85,6 +85,9 @@ def main():
     ap.add_argument("--workers", type=int, default=os.cpu_count())
     ap.add_argument("--generators", nargs="+", default=list(GENERATORS), choices=list(ALL_GENERATORS))
     ap.add_argument("--smoke", action="store_true")
+    ap.add_argument("--cap", type=int, default=None, help="budget B (default: primary cap from config)")
+    ap.add_argument("--mode", default=None, help="output subdir (default full/smoke); G5 uses g5_B<cap>")
+    ap.add_argument("--keep-all-logs", action="store_true", help="store candidate logs for every generator (G5)")
     ap.add_argument("--config", default=str(ROOT / "configs/protocol_v1.yaml"))
     a = ap.parse_args()
     cfg = yaml.safe_load(open(a.config))
@@ -94,8 +97,12 @@ def main():
     q = pd.read_csv(Path(a.run) / "queries.csv")
     if hashlib.sha256((Path(a.run) / "queries.csv").read_bytes()).hexdigest() != man["queries_sha256"]:
         sys.exit("queries.csv changed after freeze: refusing to run")
-    cap = cfg["generation"]["budget"]["primary_cap"]
-    mode = "smoke" if a.smoke else "full"
+    cap = a.cap or cfg["generation"]["budget"]["primary_cap"]
+    if a.cap is not None and a.cap not in cfg["generation"]["budget"]["curve_caps"]:
+        sys.exit(f"cap {a.cap} not in frozen curve_caps {cfg['generation']['budget']['curve_caps']}")
+    mode = a.mode or ("smoke" if a.smoke else "full")
+    if mode in ("full",) and a.cap not in (None, cfg["generation"]["budget"]["primary_cap"]):
+        sys.exit("mode 'full' is reserved for the primary cap")
     if a.smoke:
         q = q[q["seed"] == 42].groupby(["clf", "seed"]).head(10)
     tasks = []
@@ -108,9 +115,9 @@ def main():
                 for k in range(0, len(seqns), CHUNK):
                     p = d / f"{clf}_{enc}_{seed}_c{k // CHUNK:02d}.pkl.gz"
                     if not p.exists():
-                        tasks.append((a.run, a.processed, clf, enc, int(seed), gen, cap, seqns[k:k + CHUNK], p))
+                        tasks.append((a.run, a.processed, clf, enc, int(seed), gen, cap, seqns[k:k + CHUNK], p, a.keep_all_logs))
     # genetic is the slowest: schedule first for better load balance
-    tasks.sort(key=lambda t: (t[5] != "dice_genetic", t[1], t[2], t[3]))
+    tasks.sort(key=lambda t: (not t[5].startswith("dice_genetic"), t[1], t[2], t[3]))
     print(f"{len(tasks)} tasks, {a.workers} workers, mode={mode}", flush=True)
     t0, done, errs = time.time(), 0, 0
     with ProcessPoolExecutor(max_workers=a.workers) as ex:

@@ -34,7 +34,12 @@ def activation(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(a, index=df.index)
 
 
-def in_domain(child: str, v: pd.Series) -> pd.Series:
+def in_domain(child: str, v: pd.Series, k3_domains: dict | None = None) -> pd.Series:
+    if k3_domains and child in k3_domains:  # sensitivity K3_obs: per-child observed [min, max]
+        lo, hi = k3_domains[child]
+        if child == "SMK_STATUS":
+            return v.isin([1, 2])
+        return _is_int(v) & (v >= lo) & (v <= hi)
     if child == "SMK_STATUS":
         return v.isin([1, 2])
     if child == "SMD650":
@@ -46,15 +51,16 @@ def in_domain(child: str, v: pd.Series) -> pd.Series:
     return _is_int(v) & (v >= lo) & (v <= hi)
 
 
-def violations(df: pd.DataFrame) -> pd.DataFrame:
-    """Per-child violation flags: columns '<child>|K1', '<child>|K2', '<child>|K3'."""
+def violations(df: pd.DataFrame, k3_domains: dict | None = None) -> pd.DataFrame:
+    """Per-child violation flags: columns '<child>|K1', '<child>|K2', '<child>|K3'.
+    k3_domains (sensitivity K3_obs) overrides the hard-edit domain per child."""
     a = activation(df)
     out = {}
     for c in a.columns:
         v = df[c]
         out[f"{c}|K1"] = ~a[c] & (v != NA)
         out[f"{c}|K2"] = a[c] & (v == NA)
-        out[f"{c}|K3"] = a[c] & (v != NA) & ~in_domain(c, v)
+        out[f"{c}|K3"] = a[c] & (v != NA) & ~in_domain(c, v, k3_domains)
     return pd.DataFrame(out, index=df.index)
 
 
@@ -82,8 +88,15 @@ def free_domain_ok(df: pd.DataFrame) -> pd.Series:
     return ok
 
 
-def is_valid(df: pd.DataFrame) -> pd.Series:
-    return ~violations(df).any(axis=1) & free_domain_ok(df)
+def is_valid(df: pd.DataFrame, k3_domains: dict | None = None) -> pd.Series:
+    return ~violations(df, k3_domains).any(axis=1) & free_domain_ok(df)
+
+
+def observed_domains(train: pd.DataFrame, children: list[str]) -> dict:
+    """K3_obs: per-child [min, max] of active (non-⊥) values in the train split."""
+    a = activation(train)
+    return {c: (float(train.loc[a[c] & (train[c] != NA), c].min()), float(train.loc[a[c] & (train[c] != NA), c].max()))
+            for c in children if c in a and c != "SMK_STATUS"}
 
 
 class RegistryValidator:

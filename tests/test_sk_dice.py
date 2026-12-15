@@ -59,10 +59,13 @@ def test_sk_dice_cfs_and_log_satisfy_K1_K3(setup):
         assert sp.valid(L.log_X).all()
         if len(o["states"]):
             assert sp.valid(o["states"]).all()
-            assert L.verified(o["states"]).sum() >= 0  # returned states are T(x~), comparable with the log
+            if not L.exhausted:  # every returned CF = T(x~) must be an evaluated, desired-class row of the log
+                assert L.verified(o["states"]).all()
 
 
 def test_same_raw_stream_as_matched_baselines(setup):
+    """Common-prefix equality: the generators may stop at different rounds (DiCE's own stopping rule depends on
+    how many valid CFs were found), so the raw streams are compared on the batches all three generated."""
     f, sp, train, qs, _ = setup
     _, s_m = run(f, sp, train, "dice_random_m", qs[0])
     _, s_k = run(f, sp, train, "sk_dice", qs[0])
