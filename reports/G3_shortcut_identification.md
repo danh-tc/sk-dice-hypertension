@@ -1,6 +1,6 @@
 # G3: Semantic shortcut identification (cycle J)
 
-**Ngày:** 2026-12-15. **Protocol:** v1.0 + DEVIATIONS #2 và #3 (đã duyệt).
+**Ngày:** 2026-12-15 (cập nhật theo review của tác giả: chi phí shortcut, tiêu chí ON-only, phạm vi kết luận kNN; outputs `5a062a3`, E1 không đổi). **Protocol:** v1.0 + DEVIATIONS #2 và #3 (đã duyệt).
 **Code:** `359a339`. **Outputs:** `2ddbf47` (`reports/g3/`).
 **Chạy:** trên máy tác giả, 12 worker, 54 giây. Tác giả duyệt chạy G3 lúc 14:24 ("go g3").
 
@@ -10,7 +10,7 @@
 - **Research decision (tiêu chí đã freeze, không sửa): GO — Strong.**
   - Ở `dice_random`, cận dưới CI đồng thời 99.17% của SDR_OFF ≥ 0.10 ở **6/6** cell. Cận dưới thấp nhất là .457 (xgb median).
   - Cả 6 cell có 5/5 seed ≥ ρ.
-- **kNN branch: "kNN does not detect"** (cả 6/6 cell).
+- **kNN branch: "kNN does not detect"** (cả 6/6 cell), giới hạn ở kNN (Gower, k = 5) với ngưỡng τ95; sensitivity k = 1 cho 2 cell partial.
   - kNN thường **xếp hạng** shortcut CF xa hơn so với CF khác (AUROC .63–.94).
   - Nhưng ngưỡng τ95 gần như không flag được shortcut CF nào: Recall@τ95 từ .000 đến .192.
   - Theo 00 §10.3, contribution được viết theo hướng: codebook-based diagnostics bổ sung cho kNN plausibility.
@@ -64,7 +64,8 @@ python scripts/g3_analyze.py --run outputs/g2/J --out reports/g3 --big-out outpu
 - **SDR_ON** (chỉ áp dụng cho median và nan; với zero thì *not identifiable*):
   - dice_random: .010–.016.
   - dice_genetic: .015–.047.
-  - Số primary CF ON-inconsistent < 30 (ngưỡng `min_on_only_n_per_cell`) ở 6/8 cell. Chỉ có genetic xgb median (54) và genetic xgb nan (61) đủ n; ở hai cell này SDR_ON là .041 [.022, .060] và .047 [.028, .067].
+  - *Sửa theo review:* tiêu chí 03 §G3 tính trên **ON-only** primary CF (không phải mọi CF ON-inconsistent). Số ON-only là: random 18 / 5 / 11 / 5 (rf median, rf nan, xgb median, xgb nan); genetic 4 / 9 / 42 / 55.
+  - Như vậy < 30 ở 6/8 cell. Chỉ có genetic xgb median (n ON-only = 42) và genetic xgb nan (55) đủ n; ở hai cell này SDR_ON là .041 [.022, .060] và .047 [.028, .067].
   - Các cell còn lại được báo là **không đủ n**, không kết luận.
 - **SDR_DOM = 0** ở mọi cell. Có rất ít primary CF DOM-inconsistent (0–5 mỗi cell), và không CF nào mất validity khi clip.
 
@@ -89,11 +90,25 @@ python scripts/g3_analyze.py --run outputs/g2/J --out reports/g3 --big-out outpu
 - **Induced flip rate**, denominator = mọi OFF-only candidate: .212 (xgb median) đến .436 (rf zero).
 - **Induced flip rate**, denominator = OFF-only candidate đạt desired class: **.847–.908**. Nghĩa là phần lớn OFF-only candidate đạt desired class sẽ mất desired class khi che child không active bằng `off_mask`.
 
-**Chi phí shortcut** (primary CF OFF-dependent của dice_random):
-- Child được bật có trung vị 28–36 (đơn vị gốc); riêng minutes có trung vị 121–221 phút. Tỷ lệ minutes ≤ 15 là .007–.167.
-- Ở 80–92% query, log có một CF semantic-valid đạt desired class.
-- Trung vị canonical L1 của CF semantic-valid gần nhất trong log (.140–.152) **nhỏ hơn** của primary CF (.367–.579).
-- Nói cách khác, generator thường trả về CF dựa vào shortcut dù trong log đã có một CF hợp lệ gần hơn. Đây là đặc điểm của cách DiCE Random chọn output, không phải tính chất của mọi cách sửa.
+**Chi phí shortcut** (primary CF OFF-dependent của dice_random; *sửa 2026-12-15 theo review*). Giá trị child bị bật **tách theo đơn vị**, không gộp:
+- Days: trung vị 2–4 ngày.
+- Minutes: trung vị 121–221 phút; tỷ lệ ≤ 15 phút là .007–.167.
+- SMD650 (điếu/ngày): trung vị 11–15.
+- Log có CF semantic-valid đạt desired class ở .801–.920 query.
+- Có CF semantic-valid **gần hơn hẳn** primary CF (canonical L1 nhỏ hơn) ở **.553–.770** query OFF-dependent (CI 95% theo cell):
+
+| Cell | n OFF-dep | Có CF hợp lệ trong log | CF hợp lệ gần hơn hẳn [CI 95%] |
+|---|---|---|---|
+| rf zero | 174 | .920 | .770 [.708, .832] |
+| rf median | 146 | .801 | .644 [.571, .715] |
+| rf nan | 195 | .846 | .641 [.575, .711] |
+| xgb zero | 275 | .815 | .633 [.571, .693] |
+| xgb median | 263 | .829 | .578 [.517, .640] |
+| xgb nan | 309 | .845 | .553 [.498, .611] |
+
+Có CF hợp lệ trong log **không** đồng nghĩa với có CF hợp lệ gần hơn; bảng trên báo riêng hai tỷ lệ. Ở khoảng 55–77% query, DiCE Random trả về CF dựa vào shortcut dù trong log của chính nó đã có CF hợp lệ gần hơn. Đây là đặc điểm của cách DiCE Random chọn output (lấy ngẫu nhiên 4 trong các CF valid), không phải tính chất của mọi cách sửa.
+
+Ở dice_genetic, số CF OFF-dependent rất nhỏ (3–10 mỗi cell), nên không diễn giải.
 
 **Encoding contrasts** (paired, CI 95%):
 - SDR_OFF nan − zero: +.084 [.007, .159] (rf), +.067 [.011, .122] (xgb).
@@ -124,7 +139,10 @@ Pooled primary CF của dice_random và dice_genetic theo cell. Nhãn = OFF-depe
 - Euclidean với nan cho AUROC < .5 (.48, .41): thứ tự xếp hạng đảo theo distance family. Đây là limitation đã ghi sẵn cho encoding nan.
 - Partial AUROC giảm dần theo tertile canonical L1 (ví dụ rf median .893 → .493). Một phần tín hiệu xếp hạng đến từ khoảng cách tới query, không chỉ từ "độ lạ" của CF.
 
-**Branch: "kNN does not detect" (6/6).**
+**Branch: "kNN does not detect" (6/6), với kNN và ngưỡng τ95 đã freeze.**
+- Kết luận chỉ áp dụng cho kNN plausibility với cấu hình đã kiểm chứng (Gower L1 trong encoded space, k = 5, τ95), không khái quát sang các phương pháp plausibility khác.
+- AUROC xếp hạng vẫn cao ở một số cell (tới .937 ở rf nan).
+- Sensitivity k = 1 cho hai cell partial (rf nan, xgb nan).
 - Lý do chính là recall: hầu hết shortcut CF nằm trong vùng mà factual test rows cũng đạt tới.
 - Diễn giải theo 00 §10.3: codebook-based diagnostics xác định được shortcut mà kNN plausibility ở ngưỡng τ95 bỏ sót.
 

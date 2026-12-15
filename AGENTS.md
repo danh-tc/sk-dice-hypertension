@@ -82,4 +82,5 @@ sk-dice-hypertension/
 - G0: protocol **v1.0 frozen** (tag `protocol-v1.0`).
 - G1: GO (`reports/G1_data_knowledge_audit.md`, `reports/G1_independent_audit.md`).
 - G2: GO (tác giả duyệt). G2a/GeCo đã bỏ (DEVIATIONS #3).
-- G3: hoàn tất, **GO — Strong**, kNN does not detect (`reports/G3_shortcut_identification.md`). Chờ tác giả review trước G4.
+- G3: GO — Strong (tác giả duyệt), kNN does not detect ở τ95.
+- G4: hoàn tất, đề xuất GO (`reports/G4_sk_dice_implementation.md`). Chờ tác giả review trước G5.
