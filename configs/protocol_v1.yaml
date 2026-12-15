@@ -1,0 +1,131 @@
+# Frozen experimental configuration — protocol v1.0-rc1 (DRAFT until approved; see protocol/00_FROZEN_PROTOCOL.md §13)
+# Source of truth for future code. Any change after tag protocol-v1.0 must be logged in protocol/DEVIATIONS.md.
+protocol_version: "1.0-rc1"
+
+cycles:
+  dev:         {id: J, years: "2017-2018", files: [DEMO_J, BPX_J, BMX_J, PAQ_J, SMQ_J]}
+  replication: {id: I, years: "2015-2016", files: [DEMO_I, BPX_I, BMX_I, PAQ_I, SMQ_I]}
+  pool_cycles: false
+  transfer_models_across_cycles: false
+
+label:
+  name: measured_high_bp
+  sbp_vars: [BPXSY1, BPXSY2, BPXSY3, BPXSY4]
+  dbp_vars: [BPXDI1, BPXDI2, BPXDI3, BPXDI4]
+  rule: "mean(SBP_valid) >= 140 OR mean(DBP_valid) >= 90"
+  dbp_zero_as_missing: true          # sensitivity: false
+  medication_aware: false
+  survey_weights: false
+
+cohort:
+  min_age: 18
+  exclude_pregnant: false            # sensitivity (J, G5): true
+  exclusion_order: [join, age, no_valid_sbp, no_valid_dbp, bmi_missing, pad680_unknown,
+                    paq_unknown_or_out_of_range, smq_unknown, smq_s2_smd641_zero]
+
+features:
+  immutable: [RIDAGEYR, RIAGENDR, SMQ020]
+  free: [BMXBMI, PAD680]
+  groups:
+    VIG_WORK:  {parent: PAQ605, children: [PAQ610, PAD615]}
+    MOD_WORK:  {parent: PAQ620, children: [PAQ625, PAD630]}
+    TRANSPORT: {parent: PAQ635, children: [PAQ640, PAD645]}
+    VIG_REC:   {parent: PAQ650, children: [PAQ655, PAD660]}
+    MOD_REC:   {parent: PAQ665, children: [PAQ670, PAD675]}
+    SMOKING:   {root: SMQ020, parent: SMK_NOW, children: [SMD650], include_if: "G1 S1-S5 pass"}
+  derived:
+    SMK_NOW: "1 if SMQ040 in {1,2}; 0 if SMQ040 == 3; NA if SMQ020 == 2"
+  structural_na_storage: 0           # canonical sentinel for ⊥ (0 not in any child domain)
+  forbidden_prefixes: [BPX, BPXO, BPQ, RXQ]
+
+knowledge:
+  registry: configs/rule_registry_v1.csv
+  k3_domain: hard_edit               # sensitivity: observed_range (K3_obs)
+  domains:
+    days: [1, 7]
+    minutes: [10, 1439]
+    smd650: [1, 95]
+    pad680: [0, 1439]
+
+encodings:
+  zero:   {na_value: 0}
+  median: {na_value: train_median_of_valid_child, indicator_flag: false}   # mode for binary SMK_NOW
+  nan:    {na_value: NaN, requires_native_missing: true}
+
+na_rules:
+  child:      "encode NA iff child == ⊥"                  # standard pipeline (train + generation)
+  off_mask:   "encode NA iff child == ⊥ OR parent == 0"   # diagnostic only
+  on_literal: "encode NA iff child == ⊥ AND parent == 0"  # diagnostic only; not identifiable under zero
+
+split: {test_size: 0.30, stratify: label}
+seeds: [42, 43, 44, 45, 46]
+threshold: 0.5
+
+classifiers:
+  rf:  {n_estimators: 100, min_samples_leaf: 5, n_jobs: 2}
+  xgb: {n_estimators: 120, max_depth: 3, eval_metric: logloss, n_jobs: 2}
+  tuning: none
+
+queries:
+  definition: "test rows predicted positive by all three encodings (same cycle, classifier, seed)"
+  cap_per_cycle_classifier_seed: 200
+  frozen_before_generation: true
+  desired_class: 0
+
+generation:
+  search_space: canonical
+  total_cfs: 4
+  feature_range: train_min_max
+  rng_seed: "seed * 1_000_000 + SEQN"
+  primary_cf: "min canonical L1 among prediction-valid returned CFs; tie -> return order"
+  budget:
+    unit: "rows passed to predict_proba via CountingPredictor"
+    primary_cap: 1600
+    curve_caps: [100, 400, 1600]     # J only; dice_random, dice_filter, sk_dice, geco
+    setup_cost: reported_separately
+  generators:
+    dice_random:  {lib: dice-ml==0.12, method: random, sample_size: 100, posthoc_sparsity: default}
+    dice_genetic: {lib: dice-ml==0.12, method: genetic, init: kdtree, mutation: release_0.12, posthoc_sparsity: default}
+    dice_genetic_patched: {base: dice_genetic, mutation: "uniform(lo, hi)", scope: "J sensitivity"}
+    dice_filter:  {base: dice_random, invalid_candidates: "rejected before model call; not counted"}
+    post_filter:  {base: dice_random, filter: "after generation", role: descriptive}
+    sk_dice:      {base: dice_random, sampling_unit: dependency_group, child_domain: "K1-K3 codebook domain (uniform)",
+                   posthoc_sparsity: group_level, rules: [K1, K2, K3]}
+    sk_dice_k1:   {base: sk_dice, rules: [K1], scope: "J ablation"}
+    sk_dice_k12:  {base: sk_dice, rules: [K1, K2], scope: "J ablation"}
+    geco:         {impl: "GeCo.jl@7b8c430", groups: dependency_groups, plaf: K1-K3, classifier: julia_function_wrapper,
+                   feasibility_gate: G2a, fallback: geco_style_group_sampling}
+
+metrics:
+  primary: [prediction_coverage, semantic_valid_coverage, semantic_violation_rate, shortcut_dependence_rate,
+            proximity_l1_canonical, sparsity_action_groups, model_evaluations, knn_plausibility]
+  shortcut_types: [OFF, ON, DOM]
+  proximity_sensitivity: group_aware
+  knn:
+    k: 5
+    reference: train_split_all_classes
+    primary_space: encoded            # knowledge-free; nan -> nan_euclidean on range-scaled features
+    secondary_space: canonical_group_aware
+    flag_threshold: "p95 of d_kNN over factual test rows (same cell)"
+    detects:        {auroc_min: 0.80, auroc_ci_low_min: 0.70, recall_at_p95_min: 0.50, cells_min: 4}
+    does_not_detect: {auroc_max: 0.65, or_recall_at_p95_max: 0.20, cells_min: 4}
+
+statistics:
+  unit: "query x seed, paired across encodings/generators"
+  ci: {method: participant_cluster_bootstrap, reps: 2000, level: 0.95}
+  p_values: {method: participant_sign_flip_permutation, reps: 10000}
+  primary_family:
+    H1: "SDR_OFF(dice_random) > 0, per classifier x encoding, J (6 tests)"
+    H2: "SVC(sk_dice) - SVC(dice_random) at B=1600, per classifier x encoding, J (6 tests)"
+    correction: holm
+    alpha: 0.05
+  interpretation_band_delta: 0.05
+  seed_reporting: [mean, sd, sign_consistency_k_of_5]
+
+gates:
+  g3_strong:   {metric: SDR_OFF, generator: dice_random, ci_low_gt: 0.10, cells: 6}
+  g3_narrowed: {metric: SDR_OFF, generator: any_standard, ci_low_gt: 0.05, cells_min: 4}
+  g2_auroc_floor: 0.65
+  g2a_geco: {timebox_days: 1, median_runtime_s_max: 10, budget_compliance_min: 0.95}
+  g5_sk_dice_coverage_floor: {coverage_min: 0.80, cells_failing_max: 2}
+  min_on_only_n_per_cell: 30

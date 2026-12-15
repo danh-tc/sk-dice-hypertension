@@ -1,0 +1,18 @@
+# sk-dice-hypertension
+
+**Semantic Shortcuts in Clinical Counterfactual Explanations: A Knowledge-Guided Study of Structural Missingness** — RAIDS 2027 Short Paper.
+
+Trạng thái: **G0 — Frozen Research Protocol (draft, chờ phê duyệt).** Chưa có code, chưa chạy experiment.
+
+| | |
+|---|---|
+| Protocol chính | [`protocol/00_FROZEN_PROTOCOL.md`](protocol/00_FROZEN_PROTOCOL.md) |
+| Literature matrix | [`protocol/01_literature_matrix.md`](protocol/01_literature_matrix.md) |
+| Dataset & knowledge audit | [`protocol/02_dataset_knowledge_audit.md`](protocol/02_dataset_knowledge_audit.md) |
+| Gate acceptance criteria | [`protocol/03_gate_acceptance_criteria.md`](protocol/03_gate_acceptance_criteria.md) |
+| Compute & timeline | [`protocol/04_compute_estimate.md`](protocol/04_compute_estimate.md) |
+| Experimental config | [`configs/protocol_v1.yaml`](configs/protocol_v1.yaml) |
+| Rule registry | [`configs/rule_registry_v1.csv`](configs/rule_registry_v1.csv) |
+| Deviations log | [`protocol/DEVIATIONS.md`](protocol/DEVIATIONS.md) |
+
+Exploratory evidence: repo `clinical-cf-semantics` (không tái sử dụng output; thực nghiệm lại theo protocol này).
