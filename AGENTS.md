@@ -85,4 +85,5 @@ sk-dice-hypertension/
 - G3: GO — Strong (tác giả duyệt), kNN does not detect ở τ95.
 - G4: GO (tác giả duyệt).
 - G5: GO (tác giả duyệt).
-- G6: hoàn tất, Replicated (`reports/G6_replication_cycle_I.md`). Chờ tác giả review trước G7.
+- G6: Replicated (tác giả duyệt).
+- G7: bản nháp manuscript, claims–evidence matrix và rà soát novelty (`reports/G7_manuscript_preparation.md`, `paper/`). Chờ tác giả review.

@@ -1,0 +1,98 @@
+# G7: Manuscript preparation — sửa theo review G6, rà soát novelty, claims–evidence
+
+**Ngày:** 2026-12-15. **Tác giả duyệt:** "GO G7", 18:10 (giờ VN). **Không chạy thêm thực nghiệm, không đổi hypothesis.**
+
+## 1. Sửa theo review G6
+
+| Điểm review | Đã làm | Commit |
+|---|---|---|
+| Cohort J full là 5,083 (5,097 là PAQ-only theo G1) | Sửa trong `reports/G6_replication_cycle_I.md` | `485b384` |
+| Inconclusive ≠ equivalent | Viết lại §0, §6 và §7 của G6 report. Paper dùng nguyên câu tác giả đề xuất | `485b384` |
+| Query-key checker xác định model bằng metadata trong record | `g6_query_keys.py` đọc `clf / encoding / seed / generator` trong từng record và đếm `metadata_mismatch` khi không khớp tên file hoặc thư mục. Chạy lại: J 43,320/43,320 và I 5,220/5,220 record; 0 thiếu, 0 thừa, 0 trùng, 0 mismatch | `485b384`, outputs `117f4fa` |
+| Bảo toàn nhãn encoding "nan" khi đọc CSV | `g6_analyze` đọc với `keep_default_na=False, na_values=[""]`. Chạy lại: `E2_J_vs_I.csv` đủ 18 dòng; `g6_summary.json` giữ nguyên (đã diff) | `485b384`, `117f4fa` |
+
+## 2. Rà soát lại novelty (tra cứu 2026-12-15)
+
+**Cách tra cứu:** web search và đọc trực tiếp trang hoặc PDF của từng tài liệu.
+
+**Phạm vi đã xem:**
+- GeCo.
+- Các công trình CF dùng denial constraint.
+- CF với input không đầy đủ.
+- Các công trình constraint-aware CF mới năm 2025–2026.
+- Thuật ngữ "semantic shortcut".
+
+**Giới hạn:** vẫn **chưa** tra có hệ thống trên Scopus, ACM DL hay IEEE Xplore (trang ACM DL từ chối truy cập tự động). Vì vậy tiếp tục **không** dùng "first" hay "chưa ai nghiên cứu".
+
+### 2.1 Tài liệu gần nhất
+
+| Tài liệu | Đã xác minh | Liên quan tới claim nào | Khác biệt với paper này |
+|---|---|---|---|
+| **GeCo**: Schleich, Geng, Zhang, Suciu. PVLDB 14(9):1681–1693, 2021. DOI 10.14778/3461535.3461555 | Giữ như 01 §1.1 | RQ2: knowledge trong search (PLAF, @GROUP, active domain) | Không xét structural N/A hay skip pattern; không đo validity có phụ thuộc vào vi phạm hay không. Paper không có so sánh thực nghiệm với GeCo |
+| **Asael, Frost, Gilad, Deutch**: Realistic CF via Denial Constraints. KDD '26, DOI 10.1145/3770855.3817712; arXiv 2608.26335 | Thứ tự tác giả theo arXiv abs. Bản HTML liệt kê tác giả theo thứ tự khác, nên cần đối chiếu với ACM DL trước camera-ready | Tiền đề "DiCE vi phạm constraint" (55.9–100% CF vi phạm ≥ 1 DC); mitigation bằng perturb-and-project | Chỉ nêu một ví dụ projection đảo nhãn, **không** định lượng tỷ lệ; không xét missing, N/A hay skip; **không** so với filter đơn giản |
+| **CoDeC**: Asael, Frost, Gilad, Deutch. EDBT 2026 Demo, pp. 712–715, DOI 10.48786/edbt.2026.62 | **Mới**, chưa có trong 01 | Như trên (hệ thống demo của perturb-and-project) | Adult, NY-Housing; không xét missing; không đo dependence |
+| **Leofante, Neider, Yalçıner**: Evaluating CF Methods on Incomplete Inputs. xAI 2026, CCIS 3180, DOI 10.1007/978-3-032-45476-8_4 | Giữ như 01 §1.3 | Đối chiếu cho "missingness" | Missingness tổng hợp (MCAR, 1–3 giá trị mỗi instance); feature continuous; không có structural N/A |
+| **Leofante, Neider, Yalçıner**: CF for Incomplete Inputs Using Flow-Based Generative Models. xAI 2026 Late-breaking (CEUR-WS Vol-4259, paper 1) | **Mới** | Như trên, phía method | Xoá ngẫu nhiên 1 feature; impute bằng MILP + flow; không có domain rule hay skip |
+| **DANCE**: Bobek, Bałec, Nalepa. arXiv 2511.20236 (submitted to IEEE) | Đã sàng lọc ở 01, nay đọc lại | RQ2: knowledge (hard filter + soft penalty) | Không xét missing; không đo validity theo vi phạm; không có health data |
+| **PACE**: Iakovets et al. arXiv 2607.01306 | Như trên | RQ2: ASP rule base, generate-and-verify | Plausibility = 1 by construction (tác giả tự thừa nhận); chỉ Adult; bỏ record thiếu |
+| **FCx**: Markou, Kalogeraki, Gunopulos. arXiv 2609.19383 (preprint) | **Mới** | RQ2 | VAE + hard/soft constraint; không xét missing |
+| **TabSODA**: Chen, Shu, Kim, Feng (submitted STAI-X 2026) | **Mới** | Đối chiếu cho "skip pattern" | Imputation có phát hiện skip pattern (PATH, NSDUH); **không có CF**. Hữu ích để cite: skip là inapplicable, không nên impute |
+| **Mitra et al. 2023**, Nature MI 5:13–23 | Giữ như 01 | Khái niệm structured missingness | Không có CF |
+| Furman et al., IJCAI 2026, pp. 571–579 | Đã sàng lọc, không đưa vào | — | Plausible CF đa cấp; không xét missing hay dependence |
+
+### 2.2 Thuật ngữ "shortcut"
+
+- "Shortcut" đã được dùng rộng rãi cho **shortcut learning** của model (ví dụ trong vision, CF được dùng để *phát hiện* shortcut của image classifier).
+- Paper này dùng nghĩa khác: **CF** đạt desired class nhờ một trạng thái record không thể tồn tại, còn model không đổi.
+- Cần định nghĩa rõ ngay ở Introduction và nói rõ khác biệt với shortcut learning, để reviewer không hiểu nhầm.
+- Không tìm thấy tài liệu nào dùng "semantic shortcut" cho tabular CF; nhưng như đã nói ở trên, đây không phải tra cứu có hệ thống.
+
+### 2.3 Đánh giá novelty sau rà soát
+
+| Thành phần | Có prior art? | Cách viết |
+|---|---|---|
+| CF vi phạm domain constraint | **Có** (Asael; CoDeC; GeCo motivation) | "Consistent with prior findings [Asael]…" — không phải contribution |
+| **Định lượng validity phụ thuộc vào trạng thái vi phạm** bằng intervention trên encoder, cùng model (SDR) | Không thấy. Asael chỉ có ví dụ định tính; Pawelczyk ở mức lý thuyết | Contribution chính. Viết "we quantify", không viết "first" |
+| **Structural N/A / skip pattern** trong CF | Không thấy (Leofante: MCAR; TabSODA: imputation, không có CF) | Contribution chính (setting) |
+| Shortcut lặp lại qua 3 encoding và 2 cycle độc lập | Không thấy | Contribution (evidence) |
+| kNN plausibility bỏ sót shortcut | Có liên quan (CARLA metrics, LOF trong Leofante), nhưng không thấy ai đo trên loại vi phạm này | Contribution phụ; giới hạn ở cấu hình đã kiểm chứng |
+| Knowledge-guided generation | **Có** (GeCo, DANCE, PACE, Asael, FCx) | Không claim. SK-DiCE chỉ là công cụ kiểm chứng: constructor và filter trên **cùng base sampler**, cùng ledger |
+| Constructor vs filter trên cùng sampler, có budget ledger | Không thấy so sánh trực tiếp. Asael không so với filter | Có thể nêu như thiết kế đánh giá, không phải method. Kết quả: coverage gain không replicate; trade-off chi phí và proximity replicate |
+
+**Kết luận:** novelty vẫn nằm ở RQ1, gồm định lượng dependence và setting structural N/A. Chưa thấy prior art nào trùng. Rủi ro lớn nhất là reviewer coi đây là "một trường hợp riêng của off-manifold CF" (Pawelczyk). Câu trả lời: paper đóng góp cách đo cụ thể và có thể kiểm chứng bằng codebook, cùng bằng chứng replicate trên hai cycle, chứ không phải khái niệm mới.
+
+### 2.4 Đề xuất cập nhật reference (chờ tác giả duyệt)
+
+- **Thêm:**
+  - CoDeC (EDBT 2026 Demo): cùng nhóm với Asael, củng cố việc paper đã biết dòng perturb-and-project.
+  - TabSODA: tuỳ chọn, chỉ nếu cần nguồn cho việc skip pattern là inapplicable, không phải missing. Bài vẫn đang ở trạng thái submitted.
+- **Không thêm:** FCx, DANCE, PACE, flow-based Leofante. Có thể nhắc trong một câu "knowledge-guided generators [GeCo, Asael, …]" nếu còn chỗ.
+- Một câu về shortcut learning có thể cần một reference (ví dụ Geirhos et al. 2020, Nature MI). **Chưa xác minh trong phiên này**, cần kiểm tra trước khi cite.
+
+## 3. Claims–evidence matrix
+
+Ở `paper/claims_evidence.md`, gồm:
+- 11 claim RQ1;
+- 12 claim RQ2;
+- danh sách các claim không được viết;
+- vị trí của các limitation bắt buộc trong paper.
+
+## 4. Manuscript
+
+Bản nháp ở `paper/manuscript_draft.md` (tiếng Anh).
+
+**Định dạng:** chưa tìm được CFP chính thức của RAIDS 2027 (page limit, template). Bản nháp khoảng 3,000 từ cộng 2 bảng, nhắm khoảng 6 trang theo template hai cột. Cần tác giả xác nhận giới hạn trước khi cắt gọt.
+
+## 5. Kiểm tra theo 03 §G7
+
+| Điều kiện | Trạng thái |
+|---|---|
+| 1. Mỗi claim ánh xạ tới bảng hoặc file có denominator và CI | Đạt (claims–evidence matrix) |
+| 2. Không có "first", "novel method", "state-of-the-art"; SK-DiCE là mechanism verification tool | Đạt trong bản nháp (đã grep) |
+| 3. Mọi deviation có trong supplementary | DEVIATIONS #2 và #3 đã liệt kê trong §7 của bản nháp |
+| 4. Có đủ các limitation bắt buộc | Đạt (§6 của bản nháp; bảng D trong matrix) |
+| 5. Reference đã xác minh, kể cả số trang | **Chưa đủ:** Leofante CCIS chưa có số trang; thứ tự tác giả Asael cần đối chiếu ACM DL; Pawelczyk 2022 và Mitra 2023 giữ theo 01 |
+
+## 6. Quyết định đề xuất
+
+G7 ở trạng thái **draft sẵn sàng để tác giả review**. Mục 5 của 03 §G7 còn mở (số trang Leofante, thứ tự tác giả Asael). Không cần thêm thực nghiệm nào.
