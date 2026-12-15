@@ -9,6 +9,12 @@
 \usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{positioning,arrows.meta}
+% Okabe--Ito palette for figures only (text, tables and equations stay monochrome)
+\definecolor{oiBlue}{HTML}{0072B2}      % standard DiCE and baselines
+\definecolor{oiOrange}{HTML}{E69F00}    % Filtering
+\definecolor{oiGreen}{HTML}{009E73}     % SK-DiCE
+\definecolor{oiVermilion}{HTML}{D55E00} % semantic inconsistencies
+\definecolor{oiGray}{HTML}{999999}      % neutral components
 \usepackage{url}
 \renewcommand\UrlFont{\rmfamily}
 
@@ -39,13 +45,13 @@ Fig.~\ref{fig:diagnostic} shows how this can go wrong. A person flagged as havin
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[font=\scriptsize, box/.style={draw, rounded corners=2pt, align=center, minimum height=1.05cm, text width=2.75cm}, arr/.style={-{Stealth[length=2mm]}, thick}]
+\begin{tikzpicture}[font=\scriptsize, box/.style={draw=oiGray, thick, rounded corners=2pt, align=center, minimum height=1.05cm, text width=2.75cm}, arr/.style={-{Stealth[length=2mm]}, thick}]
 \node[box] (q) {\textbf{Query} $x$\\Vig.\ recreation: No\\Minutes: skipped\\score 0.71 (high BP)};
-\node[box, right=1.15cm of q] (cf) {\textbf{Counterfactual} $x'$\\Vig.\ recreation: No\\Minutes: 120\\score 0.42 (not high)};
+\node[box, draw=oiBlue, very thick, right=1.15cm of q] (cf) {\textbf{DiCE CF} $x'$\\Vig.\ recreation: No\\\textcolor{oiVermilion}{\textbf{Minutes: 120} $\blacktriangleleft$}\\score 0.42 (not high)};
 \node[box, right=1.15cm of cf] (m) {\textbf{Reset} $m(x')$\\Vig.\ recreation: No\\Minutes: skipped\\score 0.66 (high BP)};
 \draw[arr] (q) -- node[above]{search} (cf);
 \draw[arr] (cf) -- node[above]{reset} (m);
-\node[below=0.2cm of cf, text width=10.5cm, align=center] {The CF breaks rule K1 (Sect.~\ref{sec:setting}); after the reset the same model returns the original class, so the CF is a semantic shortcut (Eq.~\ref{eq:shortcut}).};
+\node[below=0.2cm of cf, text width=10.5cm, align=center] {The CF breaks rule K1 ($\blacktriangleleft$; Sect.~\ref{sec:setting}); after the reset the same model returns the original class, so the CF is a semantic shortcut (Eq.~\ref{eq:shortcut}).};
 \end{tikzpicture}
 \caption{The semantic-shortcut diagnostic. An illustrative example, not a real participant; the model scores are hypothetical. Features not shown may differ between $x$ and $x'$ but are held fixed in the reset; only the skipped answer changes.}
 \label{fig:diagnostic}
@@ -108,7 +114,7 @@ A query is a test person predicted as high BP under all three encodings of the s
 
 \begin{figure}[!tb]
 \centering
-\fbox{\begin{minipage}{0.92\textwidth}\footnotesize
+{\setlength{\fboxrule}{0.8pt}\fcolorbox{oiGreen}{white}{\begin{minipage}{0.92\textwidth}\footnotesize
 \textbf{Knowledge map} $T(\tilde{x})$ \quad (input: raw candidate $\tilde{x}$; output: semantically valid record)\\[2pt]
 For each child $c$, parents before children (activity groups, then smoking status, then cigarettes per day):
 \begin{enumerate}
@@ -117,7 +123,7 @@ For each child $c$, parents before children (activity groups, then smoking statu
 \item else keep $c$.
 \end{enumerate}
 Parents, immutable and free features are never changed, and $T(\tilde{x})=\tilde{x}$ if $\tilde{x}$ already passes $V$. $T$ uses a separate random stream and is memoised per raw state. Ablations use K1 only, or K1 and K2.
-\end{minipage}}
+\end{minipage}}}
 \caption{Pseudocode of the knowledge map used by SK-DiCE.}
 \label{fig:kmap}
 \end{figure}
@@ -176,7 +182,7 @@ Model & Encoding & 2017--2018 & 2015--2016 & 2017--2018 & 2015--2016 \\
 
 \begin{figure}[!tb]
 \centering
-\resizebox{0.8\textwidth}{!}{\input{fig_forest.tex}}
+\resizebox{0.85\textwidth}{!}{\input{fig_forest.tex}}
 \caption{Cross-cycle replication of E1. Points are estimates; bars are simultaneous 99.17\% intervals. The dashed line is the practical-relevance threshold $\rho$. Every interval lies far above it on both cycles.}
 \label{fig:forest}
 \end{figure}

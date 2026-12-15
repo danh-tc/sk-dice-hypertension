@@ -1,4 +1,7 @@
-"""G7: write the cross-cycle forest plot (Figure 2) as TikZ from committed G3/G6 tables. No new analysis.
+"""G7: write the cross-cycle forest plot as TikZ from committed G3/G6 tables. No new analysis.
+
+Colours: Okabe-Ito names oiBlue (DiCE baselines) and oiGray (neutral), defined in main.tex.
+Cycles differ by marker (filled circle vs open square) and line style (solid vs dashed), not by colour.
 
 python scripts/g7_figures.py --e1 reports/g6/E1_J_vs_I.csv --out paper/latex/fig_forest.tex
 """
@@ -23,11 +26,10 @@ def main():
     n = len(CELLS)
     top = 2 * n * 0.42 + 0.2
     # axis and grid
-    L.append(f"\\draw[gray!60] (0,0) -- (10,0);")
+    L.append(f"\\draw[black] (0,0) -- (10,0);")
     for t in range(0, 11, 2):
         L.append(f"\\draw[black] ({t},0) -- ({t},-0.1) node[below,text=black] {{{t / 10:.1f}}};")
-        L.append(f"\\draw[gray!20] ({t},0) -- ({t},{top:.2f});")
-    L.append(f"\\draw[dashed,thick] ({xs(a.rho)},0) -- ({xs(a.rho)},{top:.2f}) node[above] {{$\\rho=0.10$}};")
+    L.append(f"\\draw[oiGray,dashed,thick] ({xs(a.rho)},0) -- ({xs(a.rho)},{top:.2f}) node[above,text=black] {{$\\rho=0.10$}};")
     L.append("\\node at (5,-0.75) {Shortcut dependence rate (SDR) of DiCE Random, simultaneous 99.17\\% CI};")
     y = top - 0.3
     for clf, enc in CELLS:
@@ -36,15 +38,18 @@ def main():
         for cyc, mark, dy in (("J", "*", 0.0), ("I", "square*", -0.36)):
             est, lo, hi = r[f"SDR_OFF_est_{cyc}"], r[f"SDR_OFF_lo_sim_{cyc}"], r[f"SDR_OFF_hi_sim_{cyc}"]
             yy = y + dy
-            fill = "black" if cyc == "J" else "white"
-            L.append(f"\\draw[thick] ({xs(lo)},{yy:.2f}) -- ({xs(hi)},{yy:.2f});")
-            L.append(f"\\node[draw=black,fill={fill},inner sep=1.6pt,{'circle' if cyc == 'J' else 'rectangle'}] at ({xs(est)},{yy:.2f}) {{}};")
+            fill = "oiBlue" if cyc == "J" else "white"
+            style = "solid" if cyc == "J" else "dashed"
+            L.append(f"\\draw[oiBlue,thick,{style}] ({xs(lo)},{yy:.2f}) -- ({xs(hi)},{yy:.2f});")
+            L.append(f"\\node[draw=oiBlue,fill={fill},thick,inner sep=1.6pt,{'circle' if cyc == 'J' else 'rectangle'}] at ({xs(est)},{yy:.2f}) {{}};")
         y -= 2 * 0.42
     # legend
-    L.append(f"\\node[draw=black,fill=black,circle,inner sep=1.6pt] at (5.0,{top + 0.45:.2f}) {{}};")
-    L.append(f"\\node[anchor=west] at (5.15,{top + 0.45:.2f}) {{2017--2018}};")
-    L.append(f"\\node[draw=black,fill=white,rectangle,inner sep=1.6pt] at (7.6,{top + 0.45:.2f}) {{}};")
-    L.append(f"\\node[anchor=west] at (7.75,{top + 0.45:.2f}) {{2015--2016}};")
+    L.append(f"\\draw[oiBlue,thick] (4.7,{top + 0.45:.2f}) -- (5.3,{top + 0.45:.2f});")
+    L.append(f"\\node[draw=oiBlue,fill=oiBlue,thick,circle,inner sep=1.6pt] at (5.0,{top + 0.45:.2f}) {{}};")
+    L.append(f"\\node[anchor=west] at (5.35,{top + 0.45:.2f}) {{2017--2018}};")
+    L.append(f"\\draw[oiBlue,thick,dashed] (7.3,{top + 0.45:.2f}) -- (7.9,{top + 0.45:.2f});")
+    L.append(f"\\node[draw=oiBlue,fill=white,thick,rectangle,inner sep=1.6pt] at (7.6,{top + 0.45:.2f}) {{}};")
+    L.append(f"\\node[anchor=west] at (7.95,{top + 0.45:.2f}) {{2015--2016}};")
     L.append("\\end{tikzpicture}")
     open(a.out, "w").write("\n".join(L) + "\n")
 
