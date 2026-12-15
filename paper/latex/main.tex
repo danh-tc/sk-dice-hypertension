@@ -20,8 +20,6 @@
 \usepackage{url}
 \renewcommand\UrlFont{\rmfamily}
 
-\newcommand{\NA}{\bot}
-\newcommand{\SDR}{\mathrm{SDR}}
 
 \begin{document}
 
@@ -46,14 +44,14 @@ Fig.~\ref{fig:diagnostic} shows how this can go wrong. A person flagged as havin
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}[font=\scriptsize, box/.style={draw=oiGray, thick, rounded corners=2pt, align=center, minimum height=1.05cm, text width=2.75cm}, arr/.style={-{Stealth[length=2mm]}, thick}]
-\node[box] (q) {\textbf{Query} $x$\\Vig.\ recreation: No\\Minutes: skipped\\score 0.71 (high BP)};
+\node[box] (q) {\textbf{Query} $x$\\Vig.\ recreation: No\\Minutes: N/A\\score 0.71 (high BP)};
 \node[box, draw=oiBlue, very thick, right=1.15cm of q] (cf) {\textbf{DiCE CF} $x'$\\Vig.\ recreation: No\\\textcolor{oiVermilion}{\textbf{Minutes: 120} $\blacktriangleleft$}\\score 0.42 (not high)};
-\node[box, right=1.15cm of cf] (m) {\textbf{Reset} $m(x')$\\Vig.\ recreation: No\\Minutes: skipped\\score 0.66 (high BP)};
+\node[box, right=1.15cm of cf] (m) {\textbf{Reset} $m(x')$\\Vig.\ recreation: No\\Minutes: N/A\\score 0.66 (high BP)};
 \draw[arr] (q) -- node[above]{search} (cf);
 \draw[arr] (cf) -- node[above]{reset} (m);
-\node[below=0.2cm of cf, text width=10.5cm, align=center] {The CF breaks rule K1 ($\blacktriangleleft$; Sect.~\ref{sec:rules}); after the reset the same model returns the original class, so the CF is a semantic shortcut (Eq.~\ref{eq:shortcut}).};
+\node[below=0.2cm of cf, text width=10.5cm, align=center] {The CF is prediction-valid but breaks rule K1 ($\blacktriangleleft$; Sect.~\ref{sec:rules}); after the reset the same model returns the original class, so the CF is a semantic shortcut (Eq.~\ref{eq:shortcut}).};
 \end{tikzpicture}
-\caption{The semantic-shortcut diagnostic. An illustrative example, not a real participant; the model scores are hypothetical. Features not shown may differ between $x$ and $x'$ but are held fixed in the reset; only the skipped answer changes.}
+\caption{The semantic-shortcut diagnostic. An illustrative example, not a real participant; the model scores are hypothetical. $x$: query; $x'$: counterfactual; $m(x')$: $x'$ with every skipped answer reset to N/A. Features not shown may differ between $x$ and $x'$ but are held fixed in the reset.}
 \label{fig:diagnostic}
 \end{figure}
 
@@ -80,22 +78,22 @@ Standard CF methods often violate data constraints~\cite{asael2026denial,deolive
 \subsection{Survey Rules and Semantic Validity}
 \label{sec:rules}
 
-In plain terms, a follow-up answer should exist exactly when its question was asked, and then lie in the allowed range. Each record has immutable features (age, sex, ever smoked), free features (body mass index, sedentary minutes) and six dependency groups (Table~\ref{tab:rules}). Each group has a parent answer and one or more \emph{child} answers. A child is \emph{active} when its own condition and those of all its ancestors hold; otherwise its value is the structural not-applicable symbol $\NA$. This gives 22 canonical features. Following the CDC codebooks~\cite{cdc2015nhanes,cdc2017nhanes}, a validator $V$ checks three rules:
+In plain terms, a follow-up answer should exist exactly when its question was asked, and then lie in the allowed range. Each record has immutable features (age, sex, ever smoked), free features (body mass index, sedentary minutes) and six dependency groups (Table~\ref{tab:rules}). Each group has a parent answer and one or more follow-up (\emph{child}) answers. A child is \emph{active} when its own condition and those of all its ancestors hold, that is, when the question would have been asked. An inactive child holds the value N/A (structurally not applicable). This gives 22 features. Following the CDC codebooks~\cite{cdc2015nhanes,cdc2017nhanes}, we check three rules:
 \begin{itemize}
-\item K1: an inactive child is $\NA$;
-\item K2: an active child is not $\NA$;
-\item K3: an active child lies in its domain $D_c$ (Table~\ref{tab:rules}).
+\item K1: an inactive child is N/A;
+\item K2: an active child is not N/A;
+\item K3: an active child takes an allowed value (Table~\ref{tab:rules}).
 \end{itemize}
 A record is \emph{semantically valid} if it passes all three rules. This means consistency with the questionnaire, not clinical feasibility or actionability.
 
 \begin{table}[t]
-\caption{Dependency groups and child domains used by the validator $V$.}
+\caption{Dependency groups and the allowed values of each follow-up answer (rule K3).}
 \label{tab:rules}
 \centering
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lll}
 \toprule
-Group & Parent & Children and domains $D_c$ \\
+Group & Parent & Follow-up answers and allowed values \\
 \midrule
 Activity ($\times$5)$^{a}$ & activity: yes/no & days: 1--7; minutes: 10--1439 \\
 Smoking & ever smoked (immutable) & status: former or current \\
@@ -108,18 +106,19 @@ Smoking & ever smoked (immutable) & status: former or current \\
 
 \subsection{Semantic Shortcut Diagnosis}
 
-Let $f$ be a classifier and $p_f(x)$ its predicted probability of the high-BP class. We use $p_f$ only as a model score, not as a calibrated clinical risk. A CF $x'$ for a query $x$ is \emph{prediction-valid} if $p_f(x')<0.5$. It is \emph{skip-inconsistent} if some inactive child is not $\NA$, that is, if it breaks K1. Let $m(x')$ reset every inactive child to $\NA$, encoded exactly as the pipeline encodes a real skipped answer. A prediction-valid CF $x'$ is a \emph{semantic shortcut} if
+Let $f$ be a trained classifier and $p_f(x)$ its predicted probability of the high-BP class for a record $x$. We use $p_f$ only as a model score, not as a calibrated clinical risk. A query $x$ is a person with $p_f(x)\ge 0.5$, and a counterfactual $x'$ is \emph{prediction-valid} if $p_f(x')<0.5$. Let $m(x')$ be the \emph{reset} of $x'$: every inactive child is set back to N/A and encoded exactly as the pipeline encodes a real skipped answer; all other features are unchanged. A counterfactual $x'$ is a \emph{semantic shortcut} if all three conditions hold:
 \begin{equation}
-x' \text{ is skip-inconsistent} \quad\text{and}\quad p_f\bigl(m(x')\bigr) \ge 0.5 .
+p_f(x')<0.5, \qquad x' \text{ breaks K1}, \qquad p_f\bigl(m(x')\bigr)\ge 0.5 .
 \label{eq:shortcut}
 \end{equation}
-Each generator may return several CFs; the \emph{primary} CF of a query is the one closest to the query (Sect.~\ref{sec:setup}). The \emph{shortcut dependence rate} (SDR) of a generator is
+
+A generator may return several prediction-valid CFs for a query; the \emph{primary} CF is the one closest to the query (Eq.~\ref{eq:l1}). Let $Q$ be the number of queries for which a generator returns a primary CF, and $S$ the number of these queries whose primary CF is a semantic shortcut. The \emph{shortcut dependence rate} is
 \begin{equation}
-\SDR = \frac{\#\{\text{queries whose primary CF is a semantic shortcut}\}}{\#\{\text{queries with a primary CF}\}} .
+\mathrm{SDR} = \frac{S}{Q} .
 \label{eq:sdr}
 \end{equation}
 
-The reset changes only how inconsistent states are encoded. The original encoder treats a child as not applicable only when its \emph{value} is $\NA$, so an inactive child that holds a number (as in $x'$) is passed on as that number; $m$ encodes every \emph{inactive} child as not applicable. For records that obey the codebook, the two encodings are identical. We checked this directly: on all factual records of each cohort, both diagnostic encodings used in this paper (the reset $m$ and the fill check below) gave the same predictions as the original encoding for all 60 fitted models (maximum absolute probability difference $=0$). Any change in prediction under $m$ therefore comes from the inconsistent part of the CF; the model is never retrained. Two secondary checks follow the same idea: a \emph{fill check} gives an active child that is $\NA$ (a K2 break) the value 0, and a \emph{range check} projects an out-of-domain child (a K3 break) back into $D_c$.
+The reset changes only how inconsistent answers are encoded. The original encoder treats a child as N/A only when its value is N/A, so an inactive child that holds a number (as in Fig.~\ref{fig:diagnostic}) is passed on as that number; the reset encodes every inactive child as N/A. For records that obey the codebook, the two encodings are identical. We checked this directly: on all factual records of each cohort, both diagnostic encodings used in this paper (the reset and the fill check below) gave the same predictions as the original encoding for all 60 fitted models (maximum absolute probability difference of 0). Any change in prediction after the reset therefore comes from the inconsistent part of the CF; the model is never retrained. Two secondary checks follow the same idea. A \emph{fill check} replaces a missing active answer (a K2 break) by the value 0; it is not informative under the zero encoding, where N/A is already 0. A \emph{range check} moves an out-of-range answer (a K3 break) to the nearest allowed value.
 
 \subsection{Knowledge-Guided Mitigation}
 \label{sec:mitigation}
@@ -127,34 +126,34 @@ The reset changes only how inconsistent states are encoded. The original encoder
 To test whether codebook knowledge removes the shortcut, we compare three generators that share one sampler and differ only in how they use the rules (Table~\ref{tab:matched}). All three are DiCE Random~\cite{mothilal2020dice} without its post-hoc sparsity step, with the same random seed per query (a function of the model seed and the person ID), sampling ranges and DiCE settings. DiCE Random draws candidates uniformly within the training range in batches of 100 and stops once it has found four prediction-valid candidates. The three generators thus see the same raw candidate stream until their stopping points differ (verified in tests).
 
 \begin{table}[t]
-\caption{The three matched generators. All share the same sampler, seed, ranges and evaluation budget.}
+\caption{The three matched generators. All share the same sampler, seed, sampling ranges and evaluation budget. An invalid candidate breaks at least one of rules K1--K3; a valid output passes all three.}
 \label{tab:matched}
 \centering
-\setlength{\tabcolsep}{4pt}
+\setlength{\tabcolsep}{3pt}
 \begin{tabular}{llll}
 \toprule
-Generator & Candidate failing $V$ & Evaluations counted & Output passes $V$ \\
+Generator & Invalid candidate & Evaluations counted & Output valid \\
 \midrule
 Random matched & scored as is & all candidates & not guaranteed \\
 Filtering & rejected, not scored & accepted only & yes, by rejection \\
-SK-DiCE & repaired by $T$ & all (repaired) & yes, by construction \\
+SK-DiCE & repaired, then scored & all & yes, by construction \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\emph{Filtering} rejects candidates that fail $V$ before the model sees them; rejected candidates are not counted as model evaluations. \emph{SK-DiCE} evaluates and returns only $T(\tilde{x})$, where the knowledge map $T$ repairs a raw candidate $\tilde{x}$. $T$ visits parents before children (activity groups, then smoking status, then cigarettes per day). An inactive child is set to $\NA$ (K1). An active child that is $\NA$ or outside $D_c$ is drawn uniformly from the integers in $D_c\cap[\min_c,\max_c]$ of the training data, and status uniformly from former and current (K2, K3). Any other child is kept. Parents, immutable and free features are never changed, and $T(\tilde{x})=\tilde{x}$ if $\tilde{x}$ already passes $V$. $T$ uses its own random stream, so it does not shift the shared candidate stream, and it is memoised per raw state. Ablations apply K1 only, or K1 and K2.
+\emph{Filtering} rejects candidates that break any rule before the model sees them; rejected candidates are not counted as model evaluations. \emph{SK-DiCE} repairs each raw candidate with a simple rule-based procedure and evaluates and returns only the repaired candidate. The repair visits the follow-up answers in order, parents before children (activity groups, then smoking status, then cigarettes per day). An inactive child is set to N/A (K1). An active child that is N/A or out of range is replaced by a value drawn uniformly from the allowed integer values that also lie within the training range of that feature, and smoking status uniformly from former and current (K2, K3). Any other answer is kept. Parents, immutable and free features are never changed, and a candidate that already passes all rules is returned unchanged. The repair uses its own random stream, so it does not shift the shared candidate stream, and the same raw candidate is always repaired in the same way within a query. Ablations apply K1 only, or K1 and K2.
 
 \section{Experimental Setup}
 \label{sec:setup}
 
 \paragraph{Protocol.} This is a prospectively frozen replication protocol informed by earlier exploratory experiments on the 2017--2018 cycle. No outputs, models or queries from the exploratory experiments were reused. For the main experiments, the research questions, primary endpoints, thresholds, decision rules and analysis plan were written and version-tagged before any CF of the main experiments was generated. Code was then written and tested stage by stage; tests had to pass before each full run. Three changes were logged after the tag, all before the affected results were seen: (1) a data-loader bug fix (the XPT reader returned exact zeros as values near $10^{-79}$, which were reset to 0); (2) a guard that stops a run if a generator keeps sending candidates long after the budget is spent ($>$100{,}000 rows), and a state identity at a precision of $10^{-4}$; (3) dropping the planned GeCo comparison. Results on 2017--2018 are therefore a frozen-protocol replication; the 2015--2016 cycle was not used before and is our most independent test.
 
-\paragraph{Data, models and generators.} Table~\ref{tab:setup} lists the configuration. Distances are computed in the canonical space, with $\NA$ stored as 0. For mutable features $j$ with training range $r_j$,
+\paragraph{Data, models and generators.} Table~\ref{tab:setup} lists the configuration. The distance between a query $x$ and a CF $x'$ is the range-normalised L1 distance over the set $M$ of mutable features,
 \begin{equation}
-d(x,x') = \sum_{j} \frac{|x_j - x'_j|}{r_j},
+d(x,x') = \sum_{j \in M} \frac{|x_j - x'_j|}{r_j} ,
 \label{eq:l1}
 \end{equation}
-except that a change of smoking status costs 1. Each generator returns up to four CFs, and the primary CF is the one with the smallest $d$. One model evaluation is one candidate row scored by the model, so a batch of 100 candidates counts as 100. Rows past the budget cap receive a score that is never prediction-valid. DiCE Genetic first builds a KD-tree from model predictions on the training data (3{,}558 rows on 2017--2018; 3{,}781 on 2015--2016). This setup cost does not depend on the query; it is recorded separately and never counted toward a query's budget.
+where $x_j$ is the value of feature $j$ (with N/A stored as 0) and $r_j$ is its range (maximum minus minimum) in the training data. A change of smoking status, which is categorical, adds 1 instead. Each generator returns up to four CFs, and the primary CF is the prediction-valid CF with the smallest $d$ (ties are broken by return order). One model evaluation is one candidate row scored by the model, so a batch of 100 candidates counts as 100. Rows past the budget cap receive a score that is never prediction-valid. DiCE Genetic first builds a KD-tree from model predictions on the training data (3{,}558 rows on 2017--2018; 3{,}781 on 2015--2016). This setup cost does not depend on the query; it is recorded separately and never counted toward a query's budget.
 
 \begin{table}[t]
 \caption{Experimental configuration. Each cycle is analysed separately; data are never pooled and models are never transferred between cycles.}
@@ -164,17 +163,17 @@ except that a change of smoking status costs 1. Each generator returns up to fou
 \toprule
 Data & NHANES 2017--2018 (5{,}083 adults), 2015--2016 (5{,}402 adults); no medication or survey weights \\
 Label & high BP: mean systolic $\ge$140 or diastolic $\ge$90\,mmHg over available auscultatory readings \\
-Encodings of $\NA$ & \emph{zero} (0); \emph{median} (median of valid training values of that child; mode for smoking status); \emph{NaN} (native missing value, handled internally by both model families); smoking status is one-hot encoded \\
+Encodings of N/A & \emph{zero} (N/A becomes 0); \emph{median} (median of valid training values of that child; mode for smoking status); \emph{NaN} (native missing value, handled internally by both model families); smoking status is one-hot encoded \\
 Models & random forest (RF; 100 trees, minimum leaf size 5) and XGBoost (XGB; 120 trees, depth 3), giving 6 classifier--encoding \emph{cells}; stratified 70/30 split; five seeds; 30 models per cycle; test AUROC 0.72--0.76 (2017--2018) and 0.72--0.77 (2015--2016) \\
 Queries & test persons predicted high BP under all three encodings of the same classifier and seed; at most 200 per classifier and seed; frozen before any main-experiment CF; desired class ``not high''. 2017--2018: 251 RF (175 people), 509 XGB (379 people). 2015--2016: 88 RF (65 people), 260 XGB (203 people). A person can be a query for several seeds, so intervals resample people \\
 Generators & DiCE 0.12: DiCE Random and DiCE Genetic (default settings), plus the three matched generators (Table~\ref{tab:matched}) \\
 Budget & 1600 model evaluations per query \\
-Plausibility check & mean Gower-type L1 distance to the $k=5$ nearest training rows in the model's input space; flagged if above $\tau_{95}$, the 95th percentile for real test rows of that model \\
+Plausibility check & mean Gower-type L1 distance to the 5 nearest training rows in the model's input space; a CF is flagged if this exceeds the 95th percentile of the same distance for real test rows of that model \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Outcome measures and statistics.} We keep three properties apart. \emph{Coverage} is the share of queries for which a generator returns at least one prediction-valid CF. \emph{Semantic-valid coverage} (SVC) is the share of queries whose primary CF is also semantically valid. The SDR (Eq.~\ref{eq:sdr}) is the share of queries with a primary CF whose prediction validity depends on a K1 break. The primary endpoints are E1 (RQ1), the SDR of DiCE Random, and E2 (RQ2), the paired difference in SVC between SK-DiCE and Random matched on the same queries. We use a person-level bootstrap (2000 resamples) and Bonferroni simultaneous 99.17\% intervals over the six cells. E1 is \emph{Strong} if every lower bound is at least the practical-relevance threshold $\rho=0.10$. It is \emph{Narrowed} if a generator reaches an estimate $\ge\rho$ with a lower bound $>0.05$ in at least four cells. Otherwise it is \emph{Hold}. A paired difference $\Delta$ with interval $[L,U]$ is compared with a band $\delta=0.05$: \emph{better} if $L>0$ and $\Delta\ge\delta$; \emph{worse} if $U<0$ and $\Delta\le-\delta$; \emph{equivalent} if $-\delta\le L$ and $U\le\delta$; and \emph{inconclusive} otherwise. On 2015--2016, the result is \emph{Replicated} if the E1 rule gives Strong or Narrowed in the same direction as on 2017--2018. Secondary contrasts use 95\% intervals.
+\paragraph{Outcome measures and statistics.} We keep three properties apart. \emph{Coverage} is the share of queries for which a generator returns at least one prediction-valid CF. \emph{Semantic-valid coverage} (SVC) is the share of queries whose primary CF is also semantically valid. The SDR (Eq.~\ref{eq:sdr}) is the share of queries with a primary CF whose primary CF is a semantic shortcut. The primary endpoints are E1 (RQ1), the SDR of DiCE Random, and E2 (RQ2), the paired difference in SVC between SK-DiCE and Random matched on the same queries. We use a person-level bootstrap (2000 resamples) and Bonferroni simultaneous 99.17\% intervals over the six cells. The frozen decision rules are applied in the order given. \emph{E1:} \emph{Strong} if the lower bound of the SDR of DiCE Random is at least 0.10 (the practical-relevance threshold) in all six cells; otherwise \emph{Narrowed} if DiCE Random or DiCE Genetic has an estimate of at least 0.10 and a lower bound above 0.05 in at least four cells; otherwise \emph{Hold}. On 2015--2016, the result is \emph{Replicated} if this rule gives Strong or Narrowed in the same direction as on 2017--2018. \emph{Paired differences} (band 0.05): \emph{equivalent} if the whole interval lies within $[-0.05, 0.05]$; otherwise \emph{better} if the lower bound is above 0 and the estimate is at least 0.05; otherwise \emph{worse} if the upper bound is below 0 and the estimate is at most $-0.05$; otherwise \emph{inconclusive}. Secondary contrasts use 95\% intervals.
 
 \section{Results}
 
@@ -210,18 +209,18 @@ Model & Encoding & 2017--2018 & $n$ & 2015--2016 & $n$ \\
 
 \subsection{RQ1: Semantic Shortcuts}
 
-\paragraph{Most primary CFs of DiCE Random are shortcuts, on both cycles.} In every cell, the primary CF returned by DiCE Random was a semantic shortcut for more than half of the queries. The simultaneous lower bounds range from 0.457 to 0.707 on 2017--2018 and from 0.459 to 0.660 on 2015--2016 (Table~\ref{tab:primary}, E1); every interval lies far above $\rho$. The frozen decision is Strong on 2017--2018, and the result is Replicated on 2015--2016. The problem is not limited to median imputation: with zero encoding the rate is still 54--69\% on 2017--2018. On 2017--2018, native NaN encoding gave higher rates than zero for both models (paired difference $+0.084$ [0.007, 0.159] for RF and $+0.067$ [0.011, 0.122] for XGB).
+\paragraph{Most primary CFs of DiCE Random are shortcuts, on both cycles.} In every cell, the primary CF returned by DiCE Random was a semantic shortcut for more than half of the queries. The simultaneous lower bounds range from 0.457 to 0.707 on 2017--2018 and from 0.459 to 0.660 on 2015--2016 (Table~\ref{tab:primary}, E1); every interval lies far above the 0.10 threshold. The frozen decision is Strong on 2017--2018, and the result is Replicated on 2015--2016. The problem is not limited to median imputation: with zero encoding the rate is still 54--69\% on 2017--2018. On 2017--2018, native NaN encoding gave higher rates than zero for both models (paired difference $+0.084$ [0.007, 0.159] for RF and $+0.067$ [0.011, 0.122] for XGB).
 
 \paragraph{DiCE Genetic has a much lower SDR, but the cause is unclear.} The SDR of DiCE Genetic was 1.5--4.0\% on 2017--2018 and 4.3--18.8\% on 2015--2016. The two methods differ in several ways at once (Genetic starts from training rows found with its KD-tree, uses a different number of evaluations and selects outputs differently), so this is only an association, not an effect of the search strategy.
 
 \paragraph{The shortcut was not needed.} At the candidate level on 2017--2018, among candidates whose only rule break was a K1 break and that reached the desired class, 85--91\% lost the desired class after the reset. Among queries whose primary CF was a shortcut, the generator's own log already contained a semantically valid CF that was strictly closer to the query (Eq.~\ref{eq:l1}) in 55--77\% of cases on 2017--2018 and 60--86\% on 2015--2016. The shortcut is thus usually not the price of a closer explanation; it reflects how DiCE picks its outputs. The shortcut values are also not small: in shortcut primary CFs on 2017--2018, the median switched-on value was 2--4 days, 121--221 minutes, or 11--15 cigarettes per day.
 
-\paragraph{A kNN plausibility check misses most shortcuts.} Among all returned CFs, the kNN distance ranks shortcut CFs as less typical (AUROC 0.63--0.94 on 2017--2018; 0.60--0.95 on 2015--2016). At the threshold $\tau_{95}$, however, it flags only 0--19\% of them on 2017--2018 and 0--12\% on 2015--2016. The codebook rules, by definition, identify every inconsistent CF.
+\paragraph{A kNN plausibility check misses most shortcuts.} Among all returned CFs, the kNN distance ranks shortcut CFs as less typical (AUROC 0.63--0.94 on 2017--2018; 0.60--0.95 on 2015--2016). At the 95th-percentile threshold, however, it flags only 0--19\% of them on 2017--2018 and 0--12\% on 2015--2016. The codebook rules, by definition, identify every inconsistent CF.
 
 \subsection{RQ2: Knowledge-Guided Mitigation}
 
 \begin{table}[t]
-\caption{Absolute coverage (a prediction-valid CF is found) and SVC (the primary CF also passes $V$) at 1600 evaluations. Each entry is the range over the six cells.}
+\caption{Absolute coverage (a prediction-valid CF is found) and SVC (the primary CF also passes K1--K3) at 1600 evaluations. Each entry is the range over the six cells.}
 \label{tab:coverage}
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -242,7 +241,7 @@ SK-DiCE & 1.00 & 1.00 & 1.00 & 1.00 \\
 
 \paragraph{Codebook rules remove the shortcut.} DiCE Random and Random matched always find a prediction-valid CF, but only 17--38\% of their primary CFs are semantically valid (Table~\ref{tab:coverage}). On the same sampler and budget, SK-DiCE raises SVC by 62--83 percentage points over Random matched on both cycles. The simultaneous lower bound is at least 0.553 on 2017--2018 and 0.539 on 2015--2016, and coverage does not drop: coverage differences are 0 [0, 0] in every cell (Table~\ref{tab:primary}, E2). Semantic consistency is enforced by construction; the observed 100\% SVC also reflects that a prediction-valid CF was found for every query. This shows that the shortcut is avoidable, not that SK-DiCE is a better algorithm. Filtering gives a similar gain, at a small loss of coverage.
 
-\paragraph{Filtering is cheaper; the constructor's SVC gain did not replicate.} We compare SK-DiCE with filtering on pooled queries (95\% intervals). On 2017--2018, SK-DiCE had a small SVC advantage ($+$0.057 [0.042, 0.073]; better in five of six cells, equivalent in one). On 2015--2016, the advantage was $+$0.035 [0.022, 0.052], below $\delta$, with one cell equivalent and five inconclusive: the data support neither a relevant difference nor equivalence, so the advantage did not replicate. Two costs did replicate. On queries where both methods found a CF, filtering needed fewer model evaluations per query (SK-DiCE $-$ filtering $+$146 [144, 148] on both cycles; roughly 3.3--3.5 times fewer), because rejected candidates are never scored, and its primary CFs were closer (distance difference $+$0.244 [0.212, 0.276] on 2017--2018 and $+$0.273 [0.225, 0.323] on 2015--2016). A likely reason for the distance gap is that $T$ draws an activated answer uniformly within its domain. The candidate distributions on 2017--2018 are consistent with this (median vigorous-work minutes 235 for SK-DiCE vs.\ 150 for filtering), but we did not test this explanation directly.
+\paragraph{Filtering is cheaper; the constructor's SVC gain did not replicate.} We compare SK-DiCE with filtering on pooled queries (95\% intervals). On 2017--2018, SK-DiCE had a small SVC advantage ($+$0.057 [0.042, 0.073]; better in five of six cells, equivalent in one). On 2015--2016, the advantage was $+$0.035 [0.022, 0.052], below the 0.05 band, with one cell equivalent and five inconclusive: the data support neither a relevant difference nor equivalence, so the advantage did not replicate. Two costs did replicate. On queries where both methods found a CF, filtering needed fewer model evaluations per query (SK-DiCE $-$ filtering $+$146 [144, 148] on both cycles; roughly 3.3--3.5 times fewer), because rejected candidates are never scored, and its primary CFs were closer (distance difference $+$0.244 [0.212, 0.276] on 2017--2018 and $+$0.273 [0.225, 0.323] on 2015--2016). A likely reason for the distance gap is that the repair draws an activated answer uniformly from its allowed values. The candidate distributions on 2017--2018 are consistent with this (median vigorous-work minutes 235 for SK-DiCE vs.\ 150 for filtering), but we did not test this explanation directly.
 
 \subsection{Robustness Analysis}
 
