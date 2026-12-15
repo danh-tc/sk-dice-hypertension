@@ -1,0 +1,5 @@
+generator,OFF-only,ON-only,consistent,mixed
+dice_filter,0,0,56,0
+dice_genetic,0,6,49,1
+dice_random,41,2,17,0
+dice_random_m,41,2,17,0

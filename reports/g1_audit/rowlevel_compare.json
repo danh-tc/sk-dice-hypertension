@@ -1,0 +1,53 @@
+{
+  "J_full": {
+    "n_independent": 5083,
+    "n_pipeline": 5083,
+    "duplicate_seqn_pipeline": 0,
+    "only_in_independent": [],
+    "n_only_in_independent": 0,
+    "only_in_pipeline": [],
+    "n_only_in_pipeline": 0,
+    "n_joined": 5083,
+    "label_mismatch": 0,
+    "smk_status_mismatch": 0,
+    "match": true
+  },
+  "J_paq_only": {
+    "n_independent": 5097,
+    "n_pipeline": 5097,
+    "duplicate_seqn_pipeline": 0,
+    "only_in_independent": [],
+    "n_only_in_independent": 0,
+    "only_in_pipeline": [],
+    "n_only_in_pipeline": 0,
+    "n_joined": 5097,
+    "label_mismatch": 0,
+    "match": true
+  },
+  "I_full": {
+    "n_independent": 5402,
+    "n_pipeline": 5402,
+    "duplicate_seqn_pipeline": 0,
+    "only_in_independent": [],
+    "n_only_in_independent": 0,
+    "only_in_pipeline": [],
+    "n_only_in_pipeline": 0,
+    "n_joined": 5402,
+    "label_mismatch": 0,
+    "smk_status_mismatch": 0,
+    "match": true
+  },
+  "I_paq_only": {
+    "n_independent": 5420,
+    "n_pipeline": 5420,
+    "duplicate_seqn_pipeline": 0,
+    "only_in_independent": [],
+    "n_only_in_independent": 0,
+    "only_in_pipeline": [],
+    "n_only_in_pipeline": 0,
+    "n_joined": 5420,
+    "label_mismatch": 0,
+    "match": true
+  },
+  "all_match": true
+}
