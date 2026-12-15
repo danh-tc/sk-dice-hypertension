@@ -1,0 +1,47 @@
+{
+  "cycle": "I",
+  "n_cohort": 5402,
+  "n_queries_per_encoding": 348,
+  "queries_by_clf": {
+    "rf": {
+      "n": 88,
+      "participants": 65
+    },
+    "xgb": {
+      "n": 260,
+      "participants": 203
+    }
+  },
+  "auroc_min": 0.71607816598,
+  "queries_sha256": "dd0a37acc29170d25833beb29eebd06c0ac9a5baaf5fc6f1a0a2c169461d8428",
+  "bootstrap_reps": 2000,
+  "simultaneous_level": 0.9916666666666667,
+  "delta": 0.05,
+  "rho": 0.1,
+  "runtime_errors": 0,
+  "stalled": 0,
+  "complete": {
+    "dice_filter": "1044/1044",
+    "dice_genetic": "1044/1044",
+    "dice_random": "1044/1044",
+    "dice_random_m": "1044/1044",
+    "sk_dice": "1044/1044"
+  },
+  "G3_decision_I": "GO - Strong",
+  "strong_cells_I": 6,
+  "narrowed_cells_I": {
+    "dice_random": 6,
+    "dice_genetic": 0
+  },
+  "dice_random_cells_est_ge_rho_I": 6,
+  "replication_level": "Replicated",
+  "E2_I_svc_primary": {
+    "rf_median": "0.784 [0.676, 0.889] better",
+    "rf_nan": "0.818 [0.709, 0.907] better",
+    "rf_zero": "0.773 [0.647, 0.873] better",
+    "xgb_median": "0.627 [0.539, 0.714] better",
+    "xgb_nan": "0.654 [0.573, 0.729] better",
+    "xgb_zero": "0.642 [0.559, 0.726] better"
+  },
+  "sk_dice_coverage_min_I": 1.0
+}

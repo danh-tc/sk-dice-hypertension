@@ -1,0 +1,11 @@
+{
+  "queries": [
+    {
+      "run": "outputs/g2/J",
+      "n": 760,
+      "dup_keys": 0,
+      "dup_order": 0
+    }
+  ],
+  "all_exact": true
+}
