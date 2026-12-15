@@ -1,0 +1,23 @@
+contrast,generator,clf,est,lo95,hi95,encoding
+SDR_OFF median - zero,dice_random,rf,-0.11155378486055778,-0.19277108433734935,-0.031742894786373065,
+SVC-primary median - zero,dice_random,rf,0.051792828685258946,-0.0163968296978729,0.1255060728744939,
+SDR_OFF nan - zero,dice_random,rf,0.08366533864541825,0.007356829252659971,0.1585938046290469,
+SVC-primary nan - zero,dice_random,rf,-0.04382470119521914,-0.10931174089068828,0.023814285714285687,
+SDR_OFF median - zero,dice_random,xgb,-0.023575638506876162,-0.0784726558585228,0.029364399869536744,
+SVC-primary median - zero,dice_random,xgb,-0.00982318271119842,-0.06321895870246698,0.04308133854421098,
+SDR_OFF nan - zero,dice_random,xgb,0.06679764243614938,0.01142481203007522,0.1218183912028379,
+SVC-primary nan - zero,dice_random,xgb,-0.04911591355599215,-0.10331548719379628,0.005631758812789638,
+SDR_OFF median - zero,dice_genetic,rf,-0.024647577092511017,-0.05978732725798856,0.007427253777816264,
+SVC-primary median - zero,dice_genetic,rf,-0.055776892430278835,-0.11858199688034768,0.0040322580645161255,
+SDR_OFF nan - zero,dice_genetic,rf,-0.0019117280359072439,-0.03953389633351945,0.03368936415177095,
+SVC-primary nan - zero,dice_genetic,rf,-0.03984063745019917,-0.09053538446583069,0.012048192771084269,
+SDR_OFF median - zero,dice_genetic,xgb,0.002980125714518198,-0.015423676851709776,0.021111360352186036,
+SVC-primary median - zero,dice_genetic,xgb,-0.01964636542239684,-0.05905565862708726,0.02249488752556239,
+SDR_OFF nan - zero,dice_genetic,xgb,-0.0020585623794004866,-0.02063026643404217,0.01583825780123938,
+SVC-primary nan - zero,dice_genetic,xgb,-0.003929273084479323,-0.046694882472068676,0.0387600854295206,
+violation dice_random - dice_random_m (post-hoc),-,rf,0.0,0.0,0.0,zero
+violation dice_random - dice_random_m (post-hoc),-,rf,0.0,0.0,0.0,median
+violation dice_random - dice_random_m (post-hoc),-,rf,0.0,0.0,0.0,nan
+violation dice_random - dice_random_m (post-hoc),-,xgb,0.0,0.0,0.0,zero
+violation dice_random - dice_random_m (post-hoc),-,xgb,-0.0019646365422396617,-0.006097871442054547,0.0,median
+violation dice_random - dice_random_m (post-hoc),-,xgb,-0.0019646365422396617,-0.006097871442054547,0.0,nan

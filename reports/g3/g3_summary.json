@@ -1,0 +1,38 @@
+{
+  "P1_max_abs_diff": 0.0,
+  "P1_pass_models": 30,
+  "n_models": 30,
+  "all_primary_classified": true,
+  "rho": 0.1,
+  "simultaneous_level": 0.9916666666666667,
+  "bootstrap_reps": 2000,
+  "bootstrap_seed": 2027,
+  "strong_cells_dice_random": 6,
+  "narrowed_cells": {
+    "dice_random": 6,
+    "dice_genetic": 0
+  },
+  "G3_decision": "GO - Strong",
+  "knn_cell_labels": {
+    "rf_median": "does_not_detect",
+    "rf_nan": "does_not_detect",
+    "rf_zero": "does_not_detect",
+    "xgb_median": "does_not_detect",
+    "xgb_nan": "does_not_detect",
+    "xgb_zero": "does_not_detect"
+  },
+  "knn_branch": "kNN does not detect",
+  "query_participant_counts": [
+    {
+      "clf": "rf",
+      "n_queries": 251,
+      "n_unique_participants": 175
+    },
+    {
+      "clf": "xgb",
+      "n_queries": 509,
+      "n_unique_participants": 379
+    }
+  ],
+  "evaltime_predictions_total": 775496
+}
