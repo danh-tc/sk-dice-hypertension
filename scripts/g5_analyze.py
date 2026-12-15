@@ -207,7 +207,9 @@ def cosuccess(D: pd.DataFrame, a: str, b: str, Bboot: int):
         if f"has__{a}" not in W or f"has__{b}" not in W:
             continue
         both = W[(W[f"has__{a}"] == 1) & (W[f"has__{b}"] == 1)].copy()
-        rec = {"contrast": f"{a} - {b}", "clf": clf, "encoding": enc, "n_queries": len(W), "n_cosuccess": len(both)}
+        # pivot(dropna=False) expands the full index product, so count queries from the long table
+        rec = {"contrast": f"{a} - {b}", "clf": clf, "encoding": enc, "n_queries": int((sub.generator == a).sum()),
+               "n_cosuccess": len(both)}
         for m in ("primary_l1", "primary_groups", "used", "knn", "knn_flag"):
             ca, cb = f"{m}__{a}", f"{m}__{b}"
             if ca not in both or cb not in both or both[[ca, cb]].isna().all().any():
