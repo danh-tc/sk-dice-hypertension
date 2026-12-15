@@ -28,7 +28,7 @@ def main():
         L.append(f"\\draw[black] ({t},0) -- ({t},-0.1) node[below,text=black] {{{t / 10:.1f}}};")
         L.append(f"\\draw[gray!20] ({t},0) -- ({t},{top:.2f});")
     L.append(f"\\draw[dashed,thick] ({xs(a.rho)},0) -- ({xs(a.rho)},{top:.2f}) node[above] {{$\\rho=0.10$}};")
-    L.append("\\node at (5,-0.75) {$\\mathrm{SDR}_{\\mathrm{OFF}}$ of DiCE Random (simultaneous 99.17\\% CI)};")
+    L.append("\\node at (5,-0.75) {Shortcut dependence rate (SDR) of DiCE Random, simultaneous 99.17\\% CI};")
     y = top - 0.3
     for clf, enc in CELLS:
         r = d.loc[(clf, enc)]
@@ -42,9 +42,9 @@ def main():
         y -= 2 * 0.42
     # legend
     L.append(f"\\node[draw=black,fill=black,circle,inner sep=1.6pt] at (5.0,{top + 0.45:.2f}) {{}};")
-    L.append(f"\\node[anchor=west] at (5.15,{top + 0.45:.2f}) {{J: 2017--2018}};")
+    L.append(f"\\node[anchor=west] at (5.15,{top + 0.45:.2f}) {{2017--2018}};")
     L.append(f"\\node[draw=black,fill=white,rectangle,inner sep=1.6pt] at (7.6,{top + 0.45:.2f}) {{}};")
-    L.append(f"\\node[anchor=west] at (7.75,{top + 0.45:.2f}) {{I: 2015--2016}};")
+    L.append(f"\\node[anchor=west] at (7.75,{top + 0.45:.2f}) {{2015--2016}};")
     L.append("\\end{tikzpicture}")
     open(a.out, "w").write("\n".join(L) + "\n")
 
