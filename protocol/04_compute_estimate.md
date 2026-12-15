@@ -1,4 +1,4 @@
-# Estimated computational requirements và timeline
+# Estimated computational requirements và timeline — v1.0-rc2
 
 Ước lượng dựa trên runtime thực đo trong `clinical-cf-semantics` (CPU 10 worker, Windows, Python 3.12; `reports/03`, `05`, `08`). Đây là ước lượng để lập kế hoạch, không phải tiêu chí.
 
@@ -15,22 +15,22 @@ Generator configs:
 
 | Cycle | Configs | Số |
 |---|---|---|
-| J | `dice_random`, `dice_genetic`, `dice_filter`, `sk_dice`, `geco` @ B=1600 | 5 |
+| J | `dice_random`, `dice_genetic`, `dice_random_m`, `dice_filter`, `sk_dice`, `geco` @ B=1600 | 6 |
 | J | Ablation `sk_dice_k1`, `sk_dice_k12` | 2 |
 | J | Sensitivity DiCE Genetic mutation vá | 1 |
-| J | Budget curves B ∈ {100, 400} × {`dice_random`, `dice_filter`, `sk_dice`, `geco`} | 8 |
-| I | 5 generator chính @ B=1600 | 5 |
+| J | Budget curves B ∈ {100, 400} × {`dice_random_m`, `dice_filter`, `sk_dice`, `geco`} | 8 |
+| I | 6 generator chính @ B=1600 | 6 |
 
-Tổng ≈ 16 × 2,550 + 5 × 2,550 ≈ **53,500 query-runs**.
+Tổng ≈ 17 × 2,550 + 6 × 2,550 ≈ **58,700 query-runs**.
 
 ## 2. Thời gian
 
 | Generator | Runtime / query (repo cũ hoặc ước lượng) | Query-runs | CPU-giờ |
 |---|---|---|---|
-| DiCE Random (+ filter, SK-DiCE cùng backbone) | 0.07–0.17 s (đo) ; SK-DiCE/filter ước 0.1–0.3 s | ≈ 33,000 | 1–3 |
+| DiCE Random (+ matched, filter, SK-DiCE cùng base sampler) | 0.07–0.17 s (đo) ; SK-DiCE/filter ước 0.1–0.3 s | ≈ 38,000 | 1–3.5 |
 | DiCE Genetic (cả bản vá) | 0.17–0.5 s (đo) + setup KD-tree / model | ≈ 7,650 | 0.5–1 |
 | GeCo (Julia ↔ Python callback) | **chưa đo**; ước 1–10 s | ≈ 12,750 | 3.5–35 |
-| Diagnostic re-prediction (off_mask, on_literal, clip), kNN | ms / CF | mọi primary CF | < 0.5 |
+| Diagnostic re-prediction (off_mask, on_literal, clip), kNN (+ 4 sensitivity) | ms / CF | mọi primary CF | < 1 |
 | Bootstrap (B = 2000, theo participant) + permutation (10,000) | — | ≈ 100 contrast | < 1 |
 
 - **Không tính GeCo:** ≈ 2–5 CPU-giờ → **< 1 giờ wall** với 10 worker.
@@ -40,7 +40,7 @@ Tổng ≈ 16 × 2,550 + 5 × 2,550 ≈ **53,500 query-runs**.
 ## 3. Bộ nhớ và lưu trữ
 
 - RAM: < 8 GB (train ≈ 3,600 dòng × 22 feature; DiCE xử lý từng query).
-- Disk: < 2 GB (CF states, candidate logs của DiCE Random B=1600 trên J cho phân tích candidate-level, models joblib, bảng tổng hợp). Raw XPT không commit.
+- Disk: < 3 GB (ledger logs cho incumbent và candidate-level analysis, CF states, candidate logs của DiCE Random B=1600 trên J cho phân tích candidate-level, models joblib, bảng tổng hợp). Raw XPT không commit.
 
 ## 4. Môi trường (pin ở G1)
 

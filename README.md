@@ -2,10 +2,11 @@
 
 **Semantic Shortcuts in Clinical Counterfactual Explanations: A Knowledge-Guided Study of Structural Missingness** — RAIDS 2027 Short Paper.
 
-Trạng thái: **G0 — Frozen Research Protocol (draft, chờ phê duyệt).** Chưa có code, chưa chạy experiment.
+Trạng thái: **G0 — Frozen Research Protocol v1.0-rc2 (chờ final review).** Chưa có code, chưa chạy experiment.
 
 | | |
 |---|---|
+| Workflow & gate control | [`AGENTS.md`](AGENTS.md) |
 | Protocol chính | [`protocol/00_FROZEN_PROTOCOL.md`](protocol/00_FROZEN_PROTOCOL.md) |
 | Literature matrix | [`protocol/01_literature_matrix.md`](protocol/01_literature_matrix.md) |
 | Dataset & knowledge audit | [`protocol/02_dataset_knowledge_audit.md`](protocol/02_dataset_knowledge_audit.md) |

@@ -1,4 +1,6 @@
-# Literature verification và comparison matrix
+# Literature verification và comparison matrix — v1.0-rc2
+
+(Không đổi nội dung so với rc1; review rc1 chấp nhận phần literature.)
 
 Ngày tra cứu: 2026-12-15 (kế thừa audit sơ bộ `clinical-cf-semantics/reports/07_literature_audit.md`, 2026-12-12).
 Nguồn đã mở trực tiếp: arXiv abstract/PDF, PVLDB PDF, trang chapter Springer, mã nguồn GeCo.jl. **Chưa** tra cứu có hệ thống trên Scopus/ACM DL/IEEE Xplore, nên không dùng "first" / "chưa ai nghiên cứu".
@@ -68,7 +70,7 @@ Ký hiệu: ● có, ◐ một phần / định tính, ○ không.
 | Leofante et al. 2026/27 | ○ | ○ | ○ (chỉ MCAR) | ◐ (imputation ảnh hưởng validity) | ◐ (LOF) | ○ | ○ | ○ |
 | Mitra et al. 2023 | ○ | ○ | ● (định nghĩa structured missingness) | ◐ | ○ | ○ | ○ | ◐ |
 | CARLA — Pawelczyk et al. 2021 | ○ | ○ | ○ | ○ | ◐ (kNN/yNN plausibility metrics) | ○ | ○ | ○ |
-| **Nghiên cứu này** | ● | ● (off_mask / on_literal trên cùng model) | ● (CDC codebook) | ● | ● | ● (verification tool) | ● (counting wrapper, B cố định) | ● |
+| **Nghiên cứu này** | ● | ● (off_mask / on_literal trên cùng model) | ● (CDC codebook) | ● | ● | ● (verification tool) | ● (budget ledger, B cố định, matched search domain) | ● |
 
 **Đọc matrix:** novelty tiềm năng tập trung ở **cột RQ1a + structural missingness + RQ1b**. Cột RQ2 đã có prior art mạnh (GeCo, Asael) → SK-DiCE chỉ là công cụ kiểm chứng; không claim method.
 

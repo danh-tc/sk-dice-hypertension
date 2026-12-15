@@ -1,4 +1,4 @@
-# Dataset and knowledge audit (pre-G1, từ codebook)
+# Dataset and knowledge audit (pre-G1, từ codebook) — v1.0-rc2
 
 Ngày: 2026-12-15. Audit này dựa trên **codebook CDC** (đọc trực tiếp các trang `.htm`), chưa trên dữ liệu thô. G1 phải xác nhận lại trên XPT (03 §G1); mọi khác biệt ghi vào `DEVIATIONS.md`.
 
@@ -11,7 +11,7 @@ Codebook đã đọc:
 | Nhóm | Skip pattern rõ ràng | Ổn định giữa I và J | Quyết định |
 |---|---|---|---|
 | **PAQ** (GPAQ, 5 group) | Có: parent 2/7/9 → skip days, minutes | Có (tên biến, mã, skip giống nhau); khác target age và range quan sát | **Giữ** (main) |
-| **SMQ** (cigarette) | Có: SMQ020 = No → skip; SMQ040 = 3 → skip block hiện tại | Có: tên biến và mã giống nhau từ 2003–2004; SMQ_I ghi rõ | **Chọn làm nhóm bổ sung** (điều kiện G1) |
+| **SMQ** (cigarette) | Có: SMQ020 = No → skip; SMQ040 = 3 → skip block hiện tại | Có: tên biến và mã giống nhau từ 2003–2004; SMQ_I ghi rõ | **Chọn làm nhóm bổ sung** (điều kiện G1, S1–S6) |
 | **ALQ** (alcohol) | Có trong từng cycle | **Không:** instrument thiết kế lại năm 2017–2018 | **Loại** |
 
 Chỉ chọn **tối đa một** nhóm bổ sung; SMQ được chọn. ALQ **không** phải fallback nếu SMQ bị HOLD (lúc đó dùng PAQ-only).
@@ -53,12 +53,14 @@ Ghi chú: J đếm structural N/A (parent = No) trên toàn file 18+: 4461 / 341
 - `g.K3_DAYS`: `p_g = 1 ⇒ days_g ∈ {1,…,7}` (integer).
 - `g.K3_MINS`: `p_g = 1 ⇒ minutes_g ∈ [10, 1439]` (integer).
 
-### 3.2 SMQ rules (chuỗi lồng; xem §4.3)
-- `SMK.K1a`: `SMQ020 = 0 ⇒ SMK_NOW = ⊥ ∧ SMD650 = ⊥`.
-- `SMK.K1b`: `SMK_NOW = 0 ⇒ SMD650 = ⊥`.
-- `SMK.K2a`: `SMQ020 = 1 ⇒ SMK_NOW ≠ ⊥`.
-- `SMK.K2b`: `SMK_NOW = 1 ⇒ SMD650 ≠ ⊥`.
-- `SMK.K3`: `SMK_NOW = 1 ⇒ SMD650 ∈ [1, 95]` (integer; 1 = "one or less", 95 = "95 or more").
+### 3.2 SMQ rules (chuỗi lồng; canonical `SMK_STATUS ∈ {0 = ⊥, 1 = former, 2 = current}`; xem §4.3)
+Activation: `a(SMK_STATUS) = [SMQ020 = 1]`; `a(SMD650) = [SMK_STATUS = 2] ∧ a(SMK_STATUS)`.
+- `SMOKING.K1a`: `SMQ020 = 0 ⇒ SMK_STATUS = ⊥ ∧ SMD650 = ⊥`.
+- `SMOKING.K1b`: `SMK_STATUS = 1 ⇒ SMD650 = ⊥` (former smoker không được hỏi SMD650).
+- `SMOKING.K2a`: `SMQ020 = 1 ⇒ SMK_STATUS ∈ {1, 2}`.
+- `SMOKING.K2b`: `SMK_STATUS = 2 ∧ SMQ020 = 1 ⇒ SMD650 ≠ ⊥`.
+- `SMOKING.K3`: `SMK_STATUS = 2 ∧ SMQ020 = 1 ⇒ SMD650 ∈ [1, 95]` (integer; 1 = "one or less", 95 = "95 or more").
+- `SMOKING.STATUS_DOMAIN`: `SMK_STATUS ∈ {0, 1, 2}`.
 
 ### 3.3 Chọn domain cho K3: hard edit thay vì range quan sát
 - Repo cũ dùng max quan sát của J (480–840) làm K3. Max quan sát **khác nhau giữa cycles** (I lên tới 1200) và không phải quy tắc của instrument, nên dùng cho replication sẽ tạo vi phạm giả.
@@ -85,7 +87,7 @@ Số liệu codebook (adult, CAPI tại nhà):
 | SMD650 có giá trị (mọi tuổi) | 1019 | 1107 |
 
 - Tên biến và mã của SMQ020, SMQ040, SMD641, SMD650 **giống nhau** ở mọi cycle từ 2003–2004 (appendix SMQ_I).
-- I có post-collection edit: 28 người đổi "some days" → "every day" dựa trên SMD641. Không ảnh hưởng `SMK_NOW` nhị phân.
+- I có post-collection edit: 28 người đổi "some days" → "every day" dựa trên SMD641. Không ảnh hưởng `SMK_STATUS` (cả hai đều là current = 2).
 
 ### 4.2 Lý do chọn SMQ
 1. Skip pattern **lồng hai tầng** (SMQ020 → SMQ040 → SMD650), khác cấu trúc của PAQ → kiểm tra finding không chỉ đúng với physical activity.
@@ -93,21 +95,35 @@ Số liệu codebook (adult, CAPI tại nhà):
 3. Ổn định giữa cycles → replication không cần harmonization.
 4. Structural N/A chiếm đa số (≈ 60% never-smoker; thêm former smoker ở SMD650).
 
-### 4.3 Biểu diễn đã freeze (mặc định, chờ xác nhận — xem 00 §13)
-- `SMQ020 ∈ {0, 1}` (1 = Yes): immutable.
-- `SMK_NOW = 1` nếu SMQ040 ∈ {1, 2}; `0` nếu SMQ040 = 3; `⊥` nếu SMQ020 = 0. Mutable khi SMQ020 = 1.
-- `SMD650 ∈ [1, 95]` nếu SMK_NOW = 1; `⊥` nếu SMK_NOW ∈ {0, ⊥}. Mutable.
-- Lý do nhị phân: giữ cấu trúc parent/child giống PAQ để OFF-mask / ON-literal định nghĩa đồng nhất; phân biệt every day / some days không cần cho câu hỏi skip pattern.
-- Encoding cho `SMK_NOW = ⊥`: zero → 0 (**trùng với "former smoker"** — một trường hợp representation đáng báo cáo, tương tự Median ở PAQ); median → mode của train (0/1); nan → NaN.
+### 4.3 Biểu diễn đã freeze (rc2, theo review rc1)
+Bản rc1 dùng `SMK_NOW` nhị phân, trong đó `0` vừa là former smoker vừa (sau encoding) có thể trùng với N/A. rc2 dùng canonical **không nhập nhằng**:
 
-### 4.4 Rủi ro SMQ phải kiểm tra ở G1 (tiêu chí S1–S5, 03 §G1)
+| Trạng thái thật | SMQ020 | SMK_STATUS | SMD650 |
+|---|---|---|---|
+| Never smoker | 0 | 0 (⊥) | 0 (⊥) |
+| Former smoker (SMQ040 = 3) | 1 | 1 | 0 (⊥) |
+| Current smoker (SMQ040 ∈ {1, 2}) | 1 | 2 | 1–95 |
+
+- `SMQ020`: immutable (đã duyệt).
+- `SMK_STATUS`: categorical, mutable khi SMQ020 = 1. Gộp every day / some days thành current (không cần cho câu hỏi skip pattern).
+- `SMD650`: numeric, mutable.
+- **Model input** (00 §3.3): `SMK_STATUS` → 2 cột one-hot `SMK_FORMER, SMK_CURRENT`.
+  - `zero`: ⊥ → `(0,0)`, khác cả former `(1,0)` và current `(0,1)` → không nhập nhằng trong encoded space.
+  - `median`: ⊥ → one-hot của mode hợp lệ trên train (vd. former) → nhập nhằng **do encoding** (đúng đối tượng của RQ1b, tương tự median minutes).
+  - `nan`: ⊥ → `(NaN, NaN)`.
+  - Literal cho `on_literal`: `(0,0)` (trùng `zero` ⇒ ON-shortcut not identifiable dưới Zero, giống PAQ).
+- Distance: đổi `SMK_STATUS` tốn 1 (canonical L1); thuộc action group SMOKING.
+
+### 4.4 Rủi ro SMQ phải kiểm tra ở G1 (tiêu chí S1–S6, 03 §G1)
 - **S1:** Cross-tab SMQ020 × SMQ040 × SMD650 trên XPT xác nhận skip; số dòng mâu thuẫn không giải thích được ≤ 1% cohort.
 - **S2:** Người hút hiện tại có **SMD641 = 0** (some days nhưng không hút trong 30 ngày) — SMD650 có bị skip không? Nếu có: đây là structural N/A thứ ba trong ON. Quy tắc freeze: những dòng đó bị **loại** khỏi cohort (ghi số lượng); không mở rộng rule. Nếu > 2% cohort → HOLD SMQ.
 - **S3:** Structural N/A của SMD650 trong cohort nằm trong [20%, 95%] (đủ biến thiên và đủ trường hợp ON).
 - **S4:** Mã, tên biến, skip giống nhau giữa I và J trên dữ liệu thật.
 - **S5:** Thêm SMQ không làm cohort giảm > 5% so với PAQ-only (thiếu SMQ ngoài skip là ordinary missing → loại).
 
-Nếu bất kỳ S1–S5 thất bại: **HOLD SMQ**, chạy PAQ-only (19 feature), ghi deviation. Không thay bằng ALQ.
+- **S6 (correctness, rc2):** encoder và diagnostic (`child`, `off_mask`, `on_literal`) cho chuỗi lồng qua test enumeration 18 trạng thái `SMQ020 × SMK_STATUS × SMD650` ở cả ba encoding, đúng tính chất P1–P3 (00 §3.3); validator gán đúng rule cho mọi trạng thái.
+
+Nếu bất kỳ S1–S6 thất bại: **HOLD SMQ**, chạy PAQ-only (19 feature), ghi deviation. Không thay bằng ALQ.
 
 ## 5. ALQ (Alcohol) — lý do loại
 
@@ -133,8 +149,8 @@ Theo ghi chú "changes from 2015–2016" trong ALQ_J:
 4. BMXBMI missing.
 5. PAD680 missing / 7777 / 9999.
 6. Với mỗi group PAQ: parent 7/9/missing; parent = 1 mà days hoặc minutes là 77/99/7777/9999/missing; vi phạm hard edit (out-of-range) → loại (ghi riêng).
-7. SMQ (nếu dùng): SMQ020 7/9/missing; SMQ020 = 1 mà SMQ040 7/9/missing; SMK_NOW = 1 mà SMD650 777/999/missing; quy tắc S2.
-8. Phụ nữ mang thai: **không loại** (mặc định, như repo cũ); báo số RIDEXPRG = 1; sensitivity ở G5.
+7. SMQ (nếu dùng): SMQ020 7/9/missing; SMQ020 = 1 mà SMQ040 7/9/missing; SMQ040 ∈ {1,2} mà SMD650 777/999/missing; quy tắc S2.
+8. Phụ nữ mang thai: **không loại** (đã duyệt ở review rc1); báo số RIDEXPRG = 1; sensitivity loại họ ở G5.
 
 Không loại theo outcome, theo prediction hay theo kết quả CF. Sau G1 mọi factual row phải thoả 100% rule.
 

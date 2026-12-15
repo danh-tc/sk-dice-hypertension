@@ -1,6 +1,6 @@
-# Frozen experimental configuration — protocol v1.0-rc1 (DRAFT until approved; see protocol/00_FROZEN_PROTOCOL.md §13)
+# Frozen experimental configuration — protocol v1.0-rc2 (DRAFT until final review; see protocol/00_FROZEN_PROTOCOL.md §13)
 # Source of truth for future code. Any change after tag protocol-v1.0 must be logged in protocol/DEVIATIONS.md.
-protocol_version: "1.0-rc1"
+protocol_version: "1.0-rc2"
 
 cycles:
   dev:         {id: J, years: "2017-2018", files: [DEMO_J, BPX_J, BMX_J, PAQ_J, SMQ_J]}
@@ -32,10 +32,15 @@ features:
     TRANSPORT: {parent: PAQ635, children: [PAQ640, PAD645]}
     VIG_REC:   {parent: PAQ650, children: [PAQ655, PAD660]}
     MOD_REC:   {parent: PAQ665, children: [PAQ670, PAD675]}
-    SMOKING:   {root: SMQ020, parent: SMK_NOW, children: [SMD650], include_if: "G1 S1-S5 pass"}
+    SMOKING:   {root: SMQ020, children: [SMK_STATUS, SMD650], include_if: "G1 S1-S6 pass", fallback: paq_only}
   derived:
-    SMK_NOW: "1 if SMQ040 in {1,2}; 0 if SMQ040 == 3; NA if SMQ020 == 2"
-  structural_na_storage: 0           # canonical sentinel for ⊥ (0 not in any child domain)
+    SMK_STATUS: "0 = NA (SMQ020 == 2); 1 = former (SMQ040 == 3); 2 = current (SMQ040 in {1,2})"
+  activation:
+    PAQ_children: "parent == 1"
+    SMK_STATUS: "SMQ020 == 1"
+    SMD650: "SMK_STATUS == 2 AND act(SMK_STATUS)"   # recursive over ancestors
+  model_input_onehot: {SMK_STATUS: [SMK_FORMER, SMK_CURRENT]}
+  structural_na_storage: 0           # canonical sentinel for ⊥ for ALL children (0 not in any child domain)
   forbidden_prefixes: [BPX, BPXO, BPQ, RXQ]
 
 knowledge:
@@ -45,17 +50,18 @@ knowledge:
     days: [1, 7]
     minutes: [10, 1439]
     smd650: [1, 95]
+    smk_status: [1, 2]
     pad680: [0, 1439]
 
 encodings:
-  zero:   {na_value: 0}
-  median: {na_value: train_median_of_valid_child, indicator_flag: false}   # mode for binary SMK_NOW
-  nan:    {na_value: NaN, requires_native_missing: true}
+  zero:   {na_value: 0, categorical_na: all_zero_onehot}
+  median: {na_value: train_median_of_valid_child, categorical_na: onehot_of_train_mode, indicator_flag: false}
+  nan:    {na_value: NaN, categorical_na: all_nan, requires_native_missing: true}
 
 na_rules:
-  child:      "encode NA iff child == ⊥"                  # standard pipeline (train + generation)
-  off_mask:   "encode NA iff child == ⊥ OR parent == 0"   # diagnostic only
-  on_literal: "encode NA iff child == ⊥ AND parent == 0"  # diagnostic only; not identifiable under zero
+  child:      "encode NA iff c == ⊥"                       # standard pipeline (train + generation)
+  off_mask:   "encode NA iff c == ⊥ OR NOT act(c)"          # diagnostic only
+  on_literal: "encode NA iff c == ⊥ AND NOT act(c); else literal (numeric 0, categorical all-zero)"  # not identifiable under zero
 
 split: {test_size: 0.30, stratify: label}
 seeds: [42, 43, 44, 45, 46]
@@ -69,63 +75,84 @@ classifiers:
 queries:
   definition: "test rows predicted positive by all three encodings (same cycle, classifier, seed)"
   cap_per_cycle_classifier_seed: 200
-  frozen_before_generation: true
-  desired_class: 0
-
-generation:
+  frozen_before_generation:
   search_space: canonical
   total_cfs: 4
-  feature_range: train_min_max
   rng_seed: "seed * 1_000_000 + SEQN"
-  primary_cf: "min canonical L1 among prediction-valid returned CFs; tie -> return order"
+  primary_cf: "min canonical L1 among prediction-valid VERIFIED outputs; tie -> return order"
   budget:
-    unit: "rows passed to predict_proba via CountingPredictor"
+    unit: "rows passed to predict_proba via BudgetLedger"
+    ledger:
+      raise_on_cap: false
+      on_cap: "evaluate first r rows of batch; remaining rows get p=1.0 (not desired), marked unevaluated; exhausted=true"
+      filter_rejections: "p=1.0 without model call; not counted; logged as rejected"
+      verified_output: "returned CF counts only if its state is in the ledger log with p < 0.5"
+      incumbent: "argmin L1 over ledger log rows with p < 0.5 (tie -> earliest); semantic incumbent adds state in V"
     primary_cap: 1600
-    curve_caps: [100, 400, 1600]     # J only; dice_random, dice_filter, sk_dice, geco
+    curve_caps: [100, 400, 1600]     # J only; separate runs; dice_random_m, dice_filter, sk_dice, geco
     setup_cost: reported_separately
+    evaluation_time_predictions: reported_separately   # off_mask / on_literal / clip re-predictions
+  matched_search:
+    applies_to: [dice_random_m, dice_filter, sk_dice, sk_dice_k1, sk_dice_k12]
+    feature_range: train_min_max      # categorical: observed train values incl. ⊥
+    base_sampler: dice_random_0.12    # same RNG stream per query
+    posthoc_sparsity: off
   generators:
-    dice_random:  {lib: dice-ml==0.12, method: random, sample_size: 100, posthoc_sparsity: default}
-    dice_genetic: {lib: dice-ml==0.12, method: genetic, init: kdtree, mutation: release_0.12, posthoc_sparsity: default}
+    dice_random:   {lib: dice-ml==0.12, method: random, sample_size: 100, posthoc_sparsity: default, role: "RQ1 baseline 1"}
+    dice_genetic:  {lib: dice-ml==0.12, method: genetic, init: kdtree, mutation: release_0.12, posthoc_sparsity: default, role: "RQ1 baseline 2"}
     dice_genetic_patched: {base: dice_genetic, mutation: "uniform(lo, hi)", scope: "J sensitivity"}
-    dice_filter:  {base: dice_random, invalid_candidates: "rejected before model call; not counted"}
-    post_filter:  {base: dice_random, filter: "after generation", role: descriptive}
-    sk_dice:      {base: dice_random, sampling_unit: dependency_group, child_domain: "K1-K3 codebook domain (uniform)",
-                   posthoc_sparsity: group_level, rules: [K1, K2, K3]}
-    sk_dice_k1:   {base: sk_dice, rules: [K1], scope: "J ablation"}
-    sk_dice_k12:  {base: sk_dice, rules: [K1, K2], scope: "J ablation"}
-    geco:         {impl: "GeCo.jl@7b8c430", groups: dependency_groups, plaf: K1-K3, classifier: julia_function_wrapper,
-                   feasibility_gate: G2a, fallback: geco_style_group_sampling}
+    dice_random_m: {base: dice_random, config: matched_search, role: "RQ2 reference"}
+    dice_filter:   {config: matched_search, knowledge: acceptance_test, rejected_cost: 0}
+    sk_dice:       {config: matched_search, knowledge: "constructor map T (K1: set ⊥ if inactive; K2/K3: resample from base sampler restricted to D ∩ range)",
+                    rules: [K1, K2, K3], parents_free_unchanged_by_T: true}
+    sk_dice_k1:    {base: sk_dice, rules: [K1], scope: "J ablation"}
+    sk_dice_k12:   {base: sk_dice, rules: [K1, K2], scope: "J ablation"}
+    geco:          {impl: "GeCo.jl@7b8c430", groups: dependency_groups, plaf: K1-K3, classifier: julia_function_wrapper,
+                    search_domain: data_active_domain, comparison: descriptive_only,
+                    feasibility_gate: G2a, timebox_days: 1, fallback: [original_manifest, minimal_dependency_update, geco_style_group_sampling]}
+    post_filter:   {base: dice_random, filter: "after generation", role: descriptive}
 
 metrics:
-  primary: [prediction_coverage, semantic_valid_coverage, semantic_violation_rate, shortcut_dependence_rate,
+  primary: [prediction_coverage, svc_primary, svc_any, semantic_violation_rate, shortcut_dependence_rate,
             proximity_l1_canonical, sparsity_action_groups, model_evaluations, knn_plausibility]
+  rq2_endpoint: svc_primary
   shortcut_types: [OFF, ON, DOM]
+  on_shortcut_under_zero: not_identifiable
   proximity_sensitivity: group_aware
   knn:
     k: 5
     reference: train_split_all_classes
-    primary_space: encoded            # knowledge-free; nan -> nan_euclidean on range-scaled features
-    secondary_space: canonical_group_aware
+    distance: "Gower-type range-normalized L1 in encoded space; one-NaN mismatch = 1; both-NaN = 0"   # same family for all encodings
     flag_threshold: "p95 of d_kNN over factual test rows (same cell)"
-    detects:        {auroc_min: 0.80, auroc_ci_low_min: 0.70, recall_at_p95_min: 0.50, cells_min: 4}
+    detects:         {auroc_min: 0.80, auroc_ci_low_min: 0.70, recall_at_p95_min: 0.50, cells_min: 4}
     does_not_detect: {auroc_max: 0.65, or_recall_at_p95_max: 0.20, cells_min: 4}
+    sensitivity: {nan_mismatch_penalty: [0.5, 1.0], alt_family: "nan_euclidean (nan) / range-normalized euclidean (zero, median)",
+                  k: [1, 10], canonical_group_aware: explanatory_only}
+    conflicting_sensitivity_rule: partial
 
 statistics:
   unit: "query x seed, paired across encodings/generators"
   ci: {method: participant_cluster_bootstrap, reps: 2000, level: 0.95}
-  p_values: {method: participant_sign_flip_permutation, reps: 10000}
-  primary_family:
-    H1: "SDR_OFF(dice_random) > 0, per classifier x encoding, J (6 tests)"
-    H2: "SVC(sk_dice) - SVC(dice_random) at B=1600, per classifier x encoding, J (6 tests)"
-    correction: holm
-    alpha: 0.05
+  simultaneous_ci: {method: bonferroni, cells: 6, level: 0.99167}
+  primary_estimands:
+    E1: "SDR_OFF for dice_random and dice_genetic per classifier x encoding (J), vs practical relevance rho"
+    E2: "SVC_primary(sk_dice) - SVC_primary(dice_random_m) at B=1600 per cell (J), interpreted with delta band"
+  practical_relevance_rho: 0.10
   interpretation_band_delta: 0.05
+  null_hypothesis_tests: supplementary_only   # participant sign-flip permutation, 10000
   seed_reporting: [mean, sd, sign_consistency_k_of_5]
 
 gates:
-  g3_strong:   {metric: SDR_OFF, generator: dice_random, ci_low_gt: 0.10, cells: 6}
-  g3_narrowed: {metric: SDR_OFF, generator: any_standard, ci_low_gt: 0.05, cells_min: 4}
+  g3_strong:   {estimand: E1, generator: dice_random, rule: "simultaneous CI lower >= 0.10", cells: 6}
+  g3_narrowed: {estimand: E1, generator: any_standard, rule: "point >= 0.10 AND simultaneous CI lower > 0.05", cells_min: 4}
   g2_auroc_floor: 0.65
   g2a_geco: {timebox_days: 1, median_runtime_s_max: 10, budget_compliance_min: 0.95}
   g5_sk_dice_coverage_floor: {coverage_min: 0.80, cells_failing_max: 2}
   min_on_only_n_per_cell: 30
+
+approvals_rc1:
+  smq020_immutable: approved
+  keep_pregnant_with_sensitivity: approved
+  knn_thresholds: approved
+  delta_0_05: approved
+  smk_representation: "changed to SMK_STATUS {0=NA,1=former,2=current} per review"
