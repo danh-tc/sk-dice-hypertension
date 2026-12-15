@@ -1,0 +1,24 @@
+% Figure 2: matched generation workflow (hand-drawn TikZ, no data). Okabe-Ito colours defined in main.tex.
+% Lanes differ by colour, line style (solid / dashed / dotted) and direct labels, so they stay distinct in grayscale.
+\begin{tikzpicture}[font=\scriptsize, >={Stealth[length=1.8mm]},
+  box/.style={draw, thick, rounded corners=2pt, align=center, inner sep=3pt},
+  lane/.style={font=\scriptsize\bfseries, anchor=east, align=right}]
+% shared sampler
+\node[box, draw=oiGray, text width=2.25cm] (s) at (0,0) {\textbf{Shared sampler}\\DiCE Random draws, same seed and ranges per query};
+% three lanes (top to bottom: Random matched, SK-DiCE, Filtering)
+\node[box, draw=oiBlue, text width=2.9cm] (r) at (3.85,1.2) {\textbf{Random matched}\\no rule check};
+\node[box, draw=oiGreen, densely dotted, very thick, text width=2.9cm] (k) at (3.85,0) {\textbf{SK-DiCE}\\repair with Algorithm~\ref{alg:repair}};
+\node[box, draw=oiOrange, dashed, text width=2.9cm] (f) at (3.85,-1.2) {\textbf{Filtering}\\check K1--K3; reject if any rule is broken};
+% model evaluation
+\node[box, draw=black, text width=2.45cm, minimum height=3.3cm] (m) at (7.5,0) {\textbf{Model evaluation}\\[2pt]each scored candidate counts toward the budget of 1600 evaluations;\\[2pt]stop after four prediction-valid candidates};
+% rejected sink
+\node[box, draw=oiGray, dashed, text width=3.6cm, font=\scriptsize] (x) at (3.85,-2.55) {rejected: never scored, not counted};
+% arrows
+\draw[->, thick, oiBlue] (s.east) -- ++(0.3,0) |- (r.west);
+\draw[->, thick, oiOrange, dashed] (s.east) -- ++(0.3,0) |- (f.west);
+\draw[->, very thick, oiGreen, densely dotted] (s.east) -- (k.west);
+\draw[->, thick, oiBlue] (r.east) -- (r.east -| m.west);
+\draw[->, thick, oiOrange, dashed] (f.east) -- node[above, text=black]{valid} (f.east -| m.west);
+\draw[->, very thick, oiGreen, densely dotted] (k.east) -- (k.east -| m.west);
+\draw[->, thick, oiOrange, dashed] (f.south) -- node[right, text=black, pos=0.45]{invalid} (x.north);
+\end{tikzpicture}
