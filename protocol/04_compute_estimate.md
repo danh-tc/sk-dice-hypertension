@@ -1,4 +1,4 @@
-# Estimated computational requirements và timeline — v1.0-rc2
+# Estimated computational requirements và timeline — v1.0
 
 Ước lượng dựa trên runtime thực đo trong `clinical-cf-semantics` (CPU 10 worker, Windows, Python 3.12; `reports/03`, `05`, `08`). Đây là ước lượng để lập kế hoạch, không phải tiêu chí.
 

@@ -1,6 +1,6 @@
-# Frozen experimental configuration — protocol v1.0-rc2 (DRAFT until final review; see protocol/00_FROZEN_PROTOCOL.md §13)
+# Frozen experimental configuration — protocol v1.0 (FROZEN, tag protocol-v1.0; prospectively frozen replication protocol informed by exploratory experiments)
 # Source of truth for future code. Any change after tag protocol-v1.0 must be logged in protocol/DEVIATIONS.md.
-protocol_version: "1.0-rc2"
+protocol_version: "1.0"
 
 cycles:
   dev:         {id: J, years: "2017-2018", files: [DEMO_J, BPX_J, BMX_J, PAQ_J, SMQ_J]}
@@ -75,7 +75,11 @@ classifiers:
 queries:
   definition: "test rows predicted positive by all three encodings (same cycle, classifier, seed)"
   cap_per_cycle_classifier_seed: 200
-  frozen_before_generation:
+  frozen_before_generation: true
+  desired_class: 0
+  model_specific_cohorts: report_descriptive_only
+
+generation:
   search_space: canonical
   total_cfs: 4
   rng_seed: "seed * 1_000_000 + SEQN"
@@ -150,6 +154,10 @@ gates:
   g5_sk_dice_coverage_floor: {coverage_min: 0.80, cells_failing_max: 2}
   min_on_only_n_per_cell: 30
 
+approvals:
+  rc1_review: conditional_go
+  rc2_final_review: conditional_go_fixes_applied
+  frozen: 2026-12-15
 approvals_rc1:
   smq020_immutable: approved
   keep_pregnant_with_sensitivity: approved

@@ -1,4 +1,4 @@
-# Literature verification và comparison matrix — v1.0-rc2
+# Literature verification và comparison matrix — v1.0
 
 (Không đổi nội dung so với rc1; review rc1 chấp nhận phần literature.)
 

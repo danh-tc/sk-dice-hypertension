@@ -1,4 +1,4 @@
-# Dataset and knowledge audit (pre-G1, từ codebook) — v1.0-rc2
+# Dataset and knowledge audit (pre-G1, từ codebook) — v1.0
 
 Ngày: 2026-12-15. Audit này dựa trên **codebook CDC** (đọc trực tiếp các trang `.htm`), chưa trên dữ liệu thô. G1 phải xác nhận lại trên XPT (03 §G1); mọi khác biệt ghi vào `DEVIATIONS.md`.
 
@@ -54,13 +54,17 @@ Ghi chú: J đếm structural N/A (parent = No) trên toàn file 18+: 4461 / 341
 - `g.K3_MINS`: `p_g = 1 ⇒ minutes_g ∈ [10, 1439]` (integer).
 
 ### 3.2 SMQ rules (chuỗi lồng; canonical `SMK_STATUS ∈ {0 = ⊥, 1 = former, 2 = current}`; xem §4.3)
-Activation: `a(SMK_STATUS) = [SMQ020 = 1]`; `a(SMD650) = [SMK_STATUS = 2] ∧ a(SMK_STATUS)`.
-- `SMOKING.K1a`: `SMQ020 = 0 ⇒ SMK_STATUS = ⊥ ∧ SMD650 = ⊥`.
-- `SMOKING.K1b`: `SMK_STATUS = 1 ⇒ SMD650 = ⊥` (former smoker không được hỏi SMD650).
-- `SMOKING.K2a`: `SMQ020 = 1 ⇒ SMK_STATUS ∈ {1, 2}`.
-- `SMOKING.K2b`: `SMK_STATUS = 2 ∧ SMQ020 = 1 ⇒ SMD650 ≠ ⊥`.
-- `SMOKING.K3`: `SMK_STATUS = 2 ∧ SMQ020 = 1 ⇒ SMD650 ∈ [1, 95]` (integer; 1 = "one or less", 95 = "95 or more").
-- `SMOKING.STATUS_DOMAIN`: `SMK_STATUS ∈ {0, 1, 2}`.
+Activation đệ quy: `a(SMK_STATUS) = [SMQ020 = 1]`; `a(SMD650) = [SMK_STATUS = 2] ∧ a(SMK_STATUS) = [SMQ020 = 1 ∧ SMK_STATUS = 2]`.
+Mỗi child có đủ K1/K2/K3 theo activation của nó (không có rule chồng chéo):
+- `SMOKING.K1_STATUS`: `¬a(SMK_STATUS) ⇒ SMK_STATUS = ⊥`.
+- `SMOKING.K2_STATUS`: `a(SMK_STATUS) ⇒ SMK_STATUS ≠ ⊥`.
+- `SMOKING.K3_STATUS`: `a(SMK_STATUS) ⇒ SMK_STATUS ∈ {1, 2}`.
+- `SMOKING.K1_SMD650`: `¬a(SMD650) ⇒ SMD650 = ⊥` — bao gồm never smoker (`SMQ020 = 0`), former smoker (`SMK_STATUS = 1`) **và** trường hợp ancestor ở N/A (`SMQ020 = 1, SMK_STATUS = ⊥`: SMD650 là descendant inactive).
+- `SMOKING.K2_SMD650`: `a(SMD650) ⇒ SMD650 ≠ ⊥`.
+- `SMOKING.K3_SMD650`: `a(SMD650) ⇒ SMD650 ∈ [1, 95]` (integer; 1 = "one or less", 95 = "95 or more").
+- `SMOKING.ROOT_DOMAIN`: `SMQ020 ∈ {0, 1}`.
+
+Ví dụ: `SMQ020 = 1, SMK_STATUS = ⊥, SMD650 = 10` vi phạm `K2_STATUS` (ON-inc) và `K1_SMD650` (OFF-inc) → loại `mixed`.
 
 ### 3.3 Chọn domain cho K3: hard edit thay vì range quan sát
 - Repo cũ dùng max quan sát của J (480–840) làm K3. Max quan sát **khác nhau giữa cycles** (I lên tới 1200) và không phải quy tắc của instrument, nên dùng cho replication sẽ tạo vi phạm giả.
@@ -91,7 +95,7 @@ Số liệu codebook (adult, CAPI tại nhà):
 
 ### 4.2 Lý do chọn SMQ
 1. Skip pattern **lồng hai tầng** (SMQ020 → SMQ040 → SMD650), khác cấu trúc của PAQ → kiểm tra finding không chỉ đúng với physical activity.
-2. Parent gốc SMQ020 là **lịch sử trọn đời → immutable** trong CF. Đây là tương phản có giá trị: với PAQ, parent có thể đổi; với SMQ, một never-smoker chỉ có thể đạt CF hợp lệ nếu child giữ ⊥. Mọi giá trị child gán cho never-smoker là vi phạm K1a.
+2. Parent gốc SMQ020 là **lịch sử trọn đời → immutable** trong CF. Đây là tương phản có giá trị: với PAQ, parent có thể đổi; với SMQ, một never-smoker chỉ có thể đạt CF hợp lệ nếu child giữ ⊥. Mọi giá trị child gán cho never-smoker là vi phạm `K1_STATUS` / `K1_SMD650`.
 3. Ổn định giữa cycles → replication không cần harmonization.
 4. Structural N/A chiếm đa số (≈ 60% never-smoker; thêm former smoker ở SMD650).
 

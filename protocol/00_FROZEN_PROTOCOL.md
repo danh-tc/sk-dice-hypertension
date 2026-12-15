@@ -1,14 +1,15 @@
 # Frozen Research Protocol — `sk-dice-hypertension`
 
-**Trạng thái:** `v1.0-rc2` — **DRAFT chờ final review.** Chưa có code, chưa chạy experiment.
-Review rc1 (2026-12-15): **CONDITIONAL GO**. Direction, title, RQ1, RQ2 và scope Short Paper được chấp nhận; rc2 xử lý 10 yêu cầu sửa (changelog ở mục 14).
-Sau final review: merge, tag `protocol-v1.0`, ghi commit hash vào mục 13. Từ đó mọi thay đổi phải qua `protocol/DEVIATIONS.md` (mục 12).
+**Trạng thái:** `v1.0` — **FROZEN** (tag `protocol-v1.0`, 2026-12-15). Mọi thay đổi từ đây phải qua `protocol/DEVIATIONS.md` (mục 12).
+Review: rc1 CONDITIONAL GO → rc2 CONDITIONAL GO (final review) → v1.0 sau khi sửa 4 điểm của final review (mục 14).
+
+**Bản chất của protocol (nói rõ để tránh hiểu lầm):** đây là một **prospectively frozen replication protocol được định hướng bởi các thí nghiệm exploratory trước đó** (`clinical-cf-semantics`, mục 11), **không phải** một preregistration hoàn toàn độc lập. Thiết kế, ngưỡng và kỳ vọng đã được chọn khi tác giả **đã biết** kết quả exploratory trên NHANES 2017–2018. Vì vậy: (i) kết quả trên J là **confirmatory theo nghĩa replication với protocol đóng băng trước khi chạy** (pipeline mới, generator chính khác, model và query mới), không phải bằng chứng "mù"; (ii) NHANES 2015–2016 (I) chưa từng được dùng trong exploratory, nên G6 là kiểm định **độc lập nhất** trong nghiên cứu; (iii) paper phải ghi rõ điều này trong Methods và Limitations.
 
 **Target:** RAIDS 2027 — Short Paper.
 
 **Tên paper (đã chốt):** *Semantic Shortcuts in Clinical Counterfactual Explanations: A Knowledge-Guided Study of Structural Missingness*
 
-**Bộ tài liệu protocol (đồng bộ v1.0-rc2)**
+**Bộ tài liệu protocol (đồng bộ v1.0)**
 
 | File | Nội dung |
 |---|---|
@@ -85,7 +86,7 @@ Phân loại candidate `x'`:
 - `DOM-inc(x')`: ∃c: `a_c(x') ∧ c ∉ D_c ∪ {⊥}` (vi phạm K3).
 - Loại: `consistent`, `OFF-only`, `ON-only`, `DOM-only`, `mixed`.
 
-Ví dụ SMOKING: never-smoker (`SMQ020 = 0`) với CF `SMK_STATUS = 2, SMD650 = 10` vi phạm K1 ở cả `SMK_STATUS` và `SMD650` (SMD650 không active vì ancestor `SMK_STATUS` không active). Former smoker (`SMK_STATUS = 1`) với `SMD650 = 10` vi phạm K1 ở `SMD650`. Current smoker với `SMD650 = ⊥` vi phạm K2.
+Ví dụ SMOKING: never-smoker (`SMQ020 = 0`) với CF `SMK_STATUS = 2, SMD650 = 10` vi phạm K1 ở cả `SMK_STATUS` và `SMD650` (SMD650 không active vì ancestor `SMK_STATUS` không active). Former smoker (`SMK_STATUS = 1`) với `SMD650 = 10` vi phạm K1 ở `SMD650`. Current smoker với `SMD650 = ⊥` vi phạm K2. Ever-smoker với `SMK_STATUS = ⊥` (vi phạm K2 ở `SMK_STATUS`) và `SMD650 = 10` còn vi phạm K1 ở `SMD650`, vì `a(SMD650) = [SMQ020 = 1 ∧ SMK_STATUS = 2]` sai khi ancestor ở N/A (descendant inactive) → `mixed`. Registry dùng rule riêng cho từng child: `K1/K2/K3_STATUS`, `K1/K2/K3_SMD650`.
 
 ### 3.3 Representation (encoder) và N/A identification
 
@@ -364,6 +365,8 @@ Kỳ vọng từ exploratory evidence (không phải tiêu chí): DiCE Random ca
 
 ## 11. Exploratory evidence từ `clinical-cf-semantics` (không phải confirmatory)
 
+Protocol này được thiết kế **sau khi** biết các kết quả dưới đây; xem phần "Bản chất của protocol" ở đầu file.
+
 Nguồn: `reports/01`–`08` (2026-12-12), chỉ J, custom random search + DiCE 0.12.
 
 | Finding exploratory | Số liệu | Vai trò |
@@ -390,11 +393,11 @@ Khác biệt so với repo cũ: DiCE là generator chính; 3 encodings; thêm SM
 
 | | |
 |---|---|
-| Protocol version | v1.0-rc2 |
+| Protocol version | v1.0 (frozen) |
 | Review rc1 | 2026-12-15 — CONDITIONAL GO (Stephen) |
-| Final review | _(chờ)_ |
-| Ngày freeze | _(chờ)_ |
-| Commit hash / tag | _(chờ)_ |
+| Final review rc2 | 2026-12-15 — CONDITIONAL GO (Stephen); 4 điểm đã sửa (mục 14) |
+| Ngày freeze | 2026-12-15 |
+| Tag | `protocol-v1.0` (commit hash: xem `git rev-list -n 1 protocol-v1.0`; ghi trong `protocol/DEVIATIONS.md`) |
 
 Quyết định đã được tác giả duyệt ở review rc1: SMQ020 immutable; giữ phụ nữ mang thai trong cohort, sensitivity loại họ; ngưỡng kNN (7.3); δ = 0.05. Biểu diễn SMOKING đổi sang `SMK_STATUS ∈ {0 = N/A, 1 = former, 2 = current}` theo yêu cầu review.
 
@@ -412,3 +415,12 @@ Quyết định đã được tác giả duyệt ở review rc1: SMQ020 immutabl
 | 8 | KD-tree | Chỉ association, không nhân quả | §10.1, §11 |
 | 9 | Phê duyệt | Ghi nhận các quyết định đã duyệt | §13 |
 | 10 | Đồng bộ + AGENTS.md | Mọi file lên rc2; thêm `AGENTS.md` | toàn bộ |
+
+## 15. Changelog rc2 → v1.0 (final review)
+
+| # | Yêu cầu | Thay đổi |
+|---|---|---|
+| 1 | YAML structure | Khôi phục `queries.frozen_before_generation: true`, `queries.desired_class: 0`, và section `generation` riêng (lỗi do chỉnh sửa rc2) |
+| 2 | SMOKING registry vs recursive activation | Rule theo từng child (`K1/K2/K3_STATUS`, `K1/K2/K3_SMD650`); `K1_SMD650` bao gồm descendant inactive khi `SMK_STATUS = ⊥`; registry có cột `activation_expr` máy đọc được |
+| 3 | Validation | `scripts/check_protocol.py`: parse YAML, kiểm tra completeness, đối chiếu registry với định nghĩa đệ quy trên toàn bộ trạng thái SMOKING và PAQ; kết quả ở `protocol/validation_v1.0.txt` |
+| 4 | Framing | Mô tả là prospectively frozen replication protocol informed by prior exploratory experiments (đầu file, mục 11) |

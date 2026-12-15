@@ -1,4 +1,4 @@
-# Gate acceptance criteria (GO / HOLD) — v1.0-rc2
+# Gate acceptance criteria (GO / HOLD) — v1.0
 
 Nguyên tắc chung:
 - **Engineering GO** (pipeline đúng, tái lập được) và **research GO** (kết quả đủ để giữ claim) được đánh giá riêng.

@@ -10,7 +10,7 @@ Hướng dẫn cho agent (và người) thực hiện nghiên cứu trong repo n
 
 ## 1. Research principles
 
-1. **Pre-registration:** chỉ chạy những gì protocol đã freeze. Mọi thay đổi sau tag `protocol-v1.0` ghi vào `protocol/DEVIATIONS.md`, kèm "trước hay sau khi xem kết quả".
+1. **Prospectively frozen (không phải preregistration độc lập):** protocol được thiết kế khi đã biết kết quả exploratory; chỉ chạy những gì protocol đã freeze. Mọi thay đổi sau tag `protocol-v1.0` ghi vào `protocol/DEVIATIONS.md`, kèm "trước hay sau khi xem kết quả".
 2. **Không chỉnh thiết kế để cứu hypothesis.** Negative result được báo như positive result, theo bảng diễn giải 00 §10.
 3. **Không chọn seed, query, encoding hay cấu hình có lợi.** Query IDs được freeze trước khi chạy generator.
 4. **Không claim** algorithm novelty, "first", "state-of-the-art". Không claim KD-tree init là nguyên nhân (chỉ association). Không claim clinical feasibility.
@@ -79,4 +79,4 @@ sk-dice-hypertension/
 
 ## 6. Trạng thái hiện tại
 
-- G0: protocol **v1.0-rc2** chờ final review. **Chưa triển khai G1, chưa viết code, chưa chạy experiment.**
+- G0: protocol **v1.0 frozen** (tag `protocol-v1.0`). G1 đang thực hiện; dừng sau G1 để review.
