@@ -144,7 +144,7 @@ G7 ở trạng thái **draft sẵn sàng để tác giả review**. Mục 5 củ
 
 `paper/latex/main.tex` v0.3, compile bằng pdflatex + bibtex:
 - 0 warning, 0 overfull.
-- Tổng 12 trang. Nội dung khoảng 10 trang: Acknowledgments và Disclosure of Interests ở trang 10, References từ trang 10–11.
+- Tổng 12 trang. Nội dung chính khoảng 10 trang (Conclusion kết thúc ở trang 10). Acknowledgments, Disclosure of Interests và References ở trang 11–12; theo CFP, các mục này không tính vào giới hạn 6–11 trang.
 - Bản PDF ẩn danh.
 
 Không chạy thêm thực nghiệm. Figure 3 vẽ bằng TikZ, sinh từ `reports/g6/E1_J_vs_I.csv` qua `scripts/g7_figures.py`.
