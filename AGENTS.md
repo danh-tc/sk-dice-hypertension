@@ -81,4 +81,4 @@ sk-dice-hypertension/
 
 - G0: protocol **v1.0 frozen** (tag `protocol-v1.0`).
 - G1: GO (`reports/G1_data_knowledge_audit.md`, `reports/G1_independent_audit.md`).
-- G2: đang chạy (DiCE baselines J). **G2a/GeCo đã bỏ** (DEVIATIONS #3). Dừng sau G2 để tác giả review; chưa sang G3.
+- G2: hoàn tất, đề xuất GO (`reports/G2_dice_baselines.md`). G2a/GeCo đã bỏ (DEVIATIONS #3). Chờ tác giả review trước G3.
