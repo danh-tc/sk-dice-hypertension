@@ -90,8 +90,9 @@ def main():
 
     # ---- replication decision (00 §10.5 / 03 §G6), using the frozen G3 rule computed by g3_analyze on I ----
     g3I = json.loads((Path(a.g3) / "g3_summary.json").read_text())
-    e1I = pd.read_csv(Path(a.g3) / "E1_sdr_off.csv")
-    e1J = pd.read_csv(Path(a.j_g3) / "E1_sdr_off.csv")
+    rd = lambda p: pd.read_csv(p).assign(encoding=lambda d: d["encoding"].fillna("nan"))  # "nan" is an encoding name
+    e1I = rd(Path(a.g3) / "E1_sdr_off.csv")
+    e1J = rd(Path(a.j_g3) / "E1_sdr_off.csv")
     k = ["generator", "clf", "encoding"]
     cmp1 = e1J.merge(e1I, on=k, suffixes=("_J", "_I"))
     cmp1.to_csv(out / "E1_J_vs_I.csv", index=False)
@@ -108,7 +109,7 @@ def main():
     summary.update(G3_decision_I=decI, strong_cells_I=g3I.get("strong_cells_dice_random"),
                    narrowed_cells_I=g3I.get("narrowed_cells"), dice_random_cells_est_ge_rho_I=same_dir,
                    replication_level=level)
-    e2J = pd.read_csv(Path(a.j_g5) / "E2.csv")
+    e2J = rd(Path(a.j_g5) / "E2.csv")
     cmp2 = e2J.merge(e2, on=["contrast", "metric", "B", "clf", "encoding"], suffixes=("_J", "_I"))
     cmp2.to_csv(out / "E2_J_vs_I.csv", index=False)
     summary["E2_I_svc_primary"] = {f"{r.clf}_{r.encoding}": f"{r.est:.3f} [{r.lo_sim:.3f}, {r.hi_sim:.3f}] {r.band_sim}"
