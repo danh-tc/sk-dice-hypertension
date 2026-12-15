@@ -60,7 +60,7 @@ Mỗi cặp generator chỉ so trên các query cả hai cùng có primary CF; �
 | sk_dice − dice_filter | 2,149 | +.244 [.212, .276] | −.028 [−.049, −.009] | +.004 [.004, .005] | +146 [144, 148] |
 
 - Trung vị L1: sk_dice .319, dice_filter .193, dice_random_m .407.
-- Tỷ lệ bị kNN flag (> τ95): sk_dice .037, dice_filter .034, dice_random_m .064.
+- Tỷ lệ bị kNN flag (> τ95): trên cặp với random_m, sk_dice .037 so với dice_random_m .064 (Δ −.026 [−.035, −.017]); trên cặp với filter, .034 so với .034 (Δ .000 [−.003, .005]).
 - **Trade-off cần báo trung thực:** SK-DiCE đạt coverage và SVC cao nhất, nhưng CF xa hơn Filtering và tốn khoảng 3.4 lần model evaluation.
   - Filtering được lợi vì candidate bị loại không tốn evaluation, nên DiCE dừng sớm hơn.
   - Như vậy không có claim "SK-DiCE hiệu quả hơn về chi phí" hay "SK-DiCE gần hơn".
@@ -78,7 +78,7 @@ Mỗi cặp generator chỉ so trên các query cả hai cùng có primary CF; �
 
 ### 2.4 Post-hoc sparsity (dice_random − dice_random_m)
 
-- Δviolation, ΔSDR_OFF và ΔSVC đều nằm trong khoảng 0 ± .006, equivalent ở 6/6 cell.
+- ΔSVC-primary ước lượng 0 đến .002 (CI 95% trong [0, .006]); Δviolation và ΔSDR_OFF tương tự. Equivalent ở 6/6 cell.
 - Post-hoc sparsity mặc định **không** tạo thêm hay bớt shortcut.
 
 ## 3. Budget curves (pooled, n = 2,280; CI 95% trong file)
