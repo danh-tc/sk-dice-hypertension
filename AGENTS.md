@@ -84,4 +84,5 @@ sk-dice-hypertension/
 - G2: GO (tác giả duyệt). G2a/GeCo đã bỏ (DEVIATIONS #3).
 - G3: GO — Strong (tác giả duyệt), kNN does not detect ở τ95.
 - G4: GO (tác giả duyệt).
-- G5: hoàn tất, đề xuất GO (`reports/G5_comparative_evaluation.md`). Chờ tác giả review trước G6.
+- G5: GO (tác giả duyệt).
+- G6: hoàn tất, Replicated (`reports/G6_replication_cycle_I.md`). Chờ tác giả review trước G7.
