@@ -139,3 +139,27 @@ G7 ở trạng thái **draft sẵn sàng để tác giả review**. Mục 5 củ
 - Không dùng Geirhos: khác biệt với shortcut learning được viết trong một câu, không cần cite.
 
 **03 §G7, điều kiện 5:** đạt cho mọi reference trong `references.bib`. CDC documentation được cite bằng URL của PAQ và SMQ cho cả hai cycle.
+
+## 8. Bản v0.3 theo review v0.2 của tác giả
+
+`paper/latex/main.tex` v0.3, compile bằng pdflatex + bibtex:
+- 0 warning, 0 overfull.
+- Tổng 12 trang. Nội dung khoảng 10 trang: Acknowledgments và Disclosure of Interests ở trang 10, References từ trang 10–11.
+- Bản PDF ẩn danh.
+
+Không chạy thêm thực nghiệm. Figure 3 vẽ bằng TikZ, sinh từ `reports/g6/E1_J_vs_I.csv` qua `scripts/g7_figures.py`.
+
+| # | Yêu cầu | Đã sửa |
+|---|---|---|
+| 1 | SVC 1.0 by construction | Dùng nguyên câu tác giả đề xuất: "Semantic consistency is enforced by construction. The observed 100% SVC additionally reflects…" |
+| 2 | Frozen statement | Viết lại: RQ, endpoint, ngưỡng, decision rule và analysis plan được freeze; code viết và test theo gate |
+| 3 | Band | better: L > 0 và Δ ≥ δ. worse: U < 0 và Δ ≤ −δ. equivalent: −δ ≤ L, U ≤ δ. Còn lại là inconclusive. Thêm định nghĩa Narrowed và Hold |
+| 4 | DEVIATIONS | Liệt kê #1 (loader XPT), #2 (stall guard, state identity 1e-4) và #3 (bỏ GeCo) |
+| 5 | Model evaluations | Định nghĩa theo candidate row (một batch 100 dòng tính là 100). Setup KD-tree của Genetic tính riêng, mỗi model một lần. Filter reject không tính vào budget |
+| 6 | p_f | "predicted probability… model score, not a calibrated clinical risk" |
+| 7 | Proximity penalty | Viết là "a likely reason… consistent with… we did not test this explanation directly" |
+| 8 | Methodology | Thêm: split stratified 70/30; định nghĩa ba encoding (median và mode tính trên train); công thức L1 (Eq. 3); số người có query; matched search (seed, raw stream chung, stopping rule, common-prefix đã test); pseudocode T (Fig. 2); cấu hình kNN |
+| 9 | Figures | Fig. 1: diagnostic minh hoạ (ghi rõ không phải người thật, xác suất là giả định). Fig. 3: forest plot J vs I |
+| 10 | Cận dưới của E2 | Bảng 2 có đủ 6 cell × 2 cycle với CI đồng thời; text nêu .553 (J) và .539 (I) |
+| 11 | AI-use | Dùng nguyên câu tác giả đề xuất (Claude, ChatGPT). Tác giả cần xác nhận mức độ review thực tế |
+| 12 | Số liệu | Đối chiếu từng số với `paper/claims_evidence.md` và các CSV gốc |
