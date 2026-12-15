@@ -31,11 +31,11 @@ import yaml  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from sk_dice.cf_eval import summarize  # noqa: E402
-from sk_dice.generators import GENERATORS, DiceRunner  # noqa: E402
+from sk_dice.generators import ALL_GENERATORS, GENERATORS, SK_GENERATORS, DiceRunner  # noqa: E402
 from sk_dice.models import set_single_thread  # noqa: E402
 from sk_dice.space import Space  # noqa: E402
 
-KEEP_LOG = ("dice_random", "dice_genetic")  # candidate logs needed for G3 mechanism metrics (00 §7.2)
+KEEP_LOG = ("dice_random", "dice_genetic") + SK_GENERATORS  # G3 mechanism metrics (00 §7.2); G4 validity checks
 CHUNK = 25
 
 _CACHE: dict = {}
@@ -83,7 +83,7 @@ def main():
     ap.add_argument("--run", default="outputs/g2/J")
     ap.add_argument("--processed", default="data/processed")
     ap.add_argument("--workers", type=int, default=os.cpu_count())
-    ap.add_argument("--generators", nargs="+", default=list(GENERATORS))
+    ap.add_argument("--generators", nargs="+", default=list(GENERATORS), choices=list(ALL_GENERATORS))
     ap.add_argument("--smoke", action="store_true")
     ap.add_argument("--config", default=str(ROOT / "configs/protocol_v1.yaml"))
     a = ap.parse_args()

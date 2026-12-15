@@ -110,8 +110,7 @@ def per_model(run: str, data_path: str, clf: str, enc: str, seed: int) -> dict:
         t["clf"], t["encoding"], t["seed"] = clf, enc, seed
         tax.append(t)
         # shortcut cost inputs: values of switched-on children in OFF-inc primary CFs
-        d["off_child_vals"] = [shortcut.on_children_values(P.iloc[[i]]) for i in range(len(P))]
-        d["off_minutes_vals"] = [shortcut.off_minutes_values(P.iloc[[i]]) for i in range(len(P))]
+        d["off_vals"] = [shortcut.off_values_by_unit(P.iloc[[i]]) for i in range(len(P))]
         dep = d
         dep["clf"], dep["encoding"], dep["seed"] = clf, enc, seed
         # ---- kNN on primary CFs of standard generators + factual test rows ----
@@ -183,7 +182,7 @@ def main():
     evt = pd.DataFrame([r["ev"] for r in res])
     p1.to_csv(out / "p1_check.csv", index=False)
     evt.to_csv(out / "evaltime_predictions.csv", index=False)
-    dep.drop(columns=["off_child_vals", "off_minutes_vals"]).to_csv(big / "primary_dependence.csv.gz", index=False)
+    dep.drop(columns=["off_vals"]).to_csv(big / "primary_dependence.csv.gz", index=False)
 
     # join dependence onto per-query table
     key = ["generator", "clf", "encoding", "seed", "SEQN"]
@@ -228,7 +227,9 @@ def main():
                         row[f"SDR_{t}_conditional_est"], row[f"SDR_{t}_conditional_lo95"], row[f"SDR_{t}_conditional_hi95"] = \
                             c["est"], c["lo_0.9500"], c["hi_0.9500"]
                     if t == "ON":
-                        row["SDR_ON_insufficient_n"] = bool(g["ON_inc"].sum() < min_on)
+                        # 03 §G3: "n ON-only primary CF < 30 -> insufficient n" (ON-only, not every ON-inconsistent CF)
+                        row["n_ON_only"] = int((g["vtype"] == "ON-only").sum())
+                        row["SDR_ON_insufficient_n"] = bool(row["n_ON_only"] < min_on)
                 sdr_rows.append(row)
                 for s, gs in g.groupby("seed"):
                     den = gs["has"].sum()
@@ -307,18 +308,25 @@ def main():
     dd = dep.merge(Q[key + ["primary_l1", "sem_incumbent_l1"]], on=key, how="left")
     for (gen, clf, enc), g in dd[dd.generator.isin(STANDARD)].groupby(["generator", "clf", "encoding"]):
         o = g[g["OFF_dep"] == True]  # noqa: E712
-        vals = [v for lst in o["off_child_vals"] for v in lst]
-        mins = [v for lst in o["off_minutes_vals"] for v in lst]
+        units = {u: [v for dct in o["off_vals"] for v in dct.get(u, [])] for u in ("days", "minutes", "smd650", "smk_status")}
         has_sem = o["sem_incumbent_l1"].notna()
-        cost.append({"generator": gen, "clf": clf, "encoding": enc, "n_off_dep": len(o),
-                     "median_switched_on_value_all": float(np.median(vals)) if vals else np.nan,
-                     "median_switched_on_minutes": float(np.median(mins)) if mins else np.nan,
-                     "share_minutes_le_15": float(np.mean(np.array(mins) <= 15)) if mins else np.nan,
-                     "median_primary_l1": o["primary_l1"].median(),
-                     "share_with_semantic_valid_in_log": float(has_sem.mean()) if len(o) else np.nan,
-                     "median_sem_incumbent_l1": o.loc[has_sem, "sem_incumbent_l1"].median(),
-                     "median_l1_gap_sem_minus_primary": (o.loc[has_sem, "sem_incumbent_l1"]
-                                                         - o.loc[has_sem, "primary_l1"]).median()})
+        closer = has_sem & (o["sem_incumbent_l1"] < o["primary_l1"] - 1e-9)
+        o = o.assign(closer=closer.astype(float), has_sem=has_sem.astype(float), one=1.0)
+        cc = stats.ratio_ci(o, "closer", "one", B=B) if len(o) else {"est": np.nan, "lo_0.9500": np.nan, "hi_0.9500": np.nan}
+        rec = {"generator": gen, "clf": clf, "encoding": enc, "n_off_dep": len(o),
+               "share_with_semantic_valid_in_log": float(has_sem.mean()) if len(o) else np.nan,
+               "share_strictly_closer_semantic_valid": cc["est"], "closer_lo95": cc["lo_0.9500"], "closer_hi95": cc["hi_0.9500"],
+               "median_primary_l1": o["primary_l1"].median(),
+               "median_sem_incumbent_l1": o.loc[has_sem, "sem_incumbent_l1"].median(),
+               "median_l1_gap_sem_minus_primary": (o.loc[has_sem, "sem_incumbent_l1"] - o.loc[has_sem, "primary_l1"]).median()}
+        for u in ("days", "minutes", "smd650"):
+            rec[f"n_switched_on_{u}"] = len(units[u])
+            rec[f"median_switched_on_{u}"] = float(np.median(units[u])) if units[u] else np.nan
+        rec["share_minutes_le_15"] = float(np.mean(np.array(units["minutes"]) <= 15)) if units["minutes"] else np.nan
+        rec["n_switched_on_smk_status"] = len(units["smk_status"])
+        rec["smk_status_values_former_current"] = (f"{sum(v == 1 for v in units['smk_status'])}/"
+                                                   f"{sum(v == 2 for v in units['smk_status'])}")
+        cost.append(rec)
     pd.DataFrame(cost).to_csv(out / "mechanism_shortcut_cost.csv", index=False)
 
     tx = tax.groupby(["generator", "group", "K"])["n"].sum().unstack("K", fill_value=0).reset_index()

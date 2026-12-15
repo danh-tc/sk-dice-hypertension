@@ -91,3 +91,15 @@ def off_minutes_values(X: pd.DataFrame) -> list[float]:
             m = (~a[c]) & (X[c] != NA)
             vals += X.loc[m, c].astype(float).tolist()
     return vals
+
+
+def off_values_by_unit(X: pd.DataFrame) -> dict[str, list[float]]:
+    """Values of OFF-inconsistent children (switched on while inactive), split by measurement unit."""
+    a = activation(X)
+    out: dict[str, list[float]] = {"days": [], "minutes": [], "smd650": [], "smk_status": []}
+    for c in a.columns:
+        m = (~a[c]) & (X[c] != NA)
+        unit = ("smk_status" if c == "SMK_STATUS" else "smd650" if c == "SMD650"
+                else "days" if c.startswith("PAQ") else "minutes")
+        out[unit] += X.loc[m, c].astype(float).tolist()
+    return out
