@@ -163,3 +163,30 @@ Không chạy thêm thực nghiệm. Figure 3 vẽ bằng TikZ, sinh từ `repor
 | 10 | Cận dưới của E2 | Bảng 2 có đủ 6 cell × 2 cycle với CI đồng thời; text nêu .553 (J) và .539 (I) |
 | 11 | AI-use | Dùng nguyên câu tác giả đề xuất (Claude, ChatGPT). Tác giả cần xác nhận mức độ review thực tế |
 | 12 | Số liệu | Đối chiếu từng số với `paper/claims_evidence.md` và các CSV gốc |
+
+## 9. Bản submission v1.0 (frozen), sau các sửa nhỏ cuối cùng của tác giả
+
+| # | Yêu cầu | Đã sửa |
+|---|---|---|
+| 1 | Encoder gốc và masking | Thêm đoạn giải thích: encoder gốc coi child là N/A theo **giá trị** (= ⊥); diagnostic `m` encode mọi child **inactive** thành N/A, bất kể giá trị |
+| 2 | P1 | Thêm câu: trên mọi factual record, hai diagnostic encoding cho prediction giống hệt ở 60/60 model, max \|Δp\| = 0. Nguồn: `p1_check.csv` của J và I; `check_P1` chạy trên toàn bộ cohort. Thêm dòng A0 vào claims–evidence matrix |
+| 3 | KD-tree setup | "cached for each model within each worker process, counted separately, never charged to a query's budget". Đúng với code: cache theo `DiceRunner`; mỗi worker process dựng runner riêng |
+| 4 | "Hơn một nửa" | Viết là point estimate > 0.5 ở mọi cell; báo thêm khoảng cận dưới CI đồng thời: J .457–.707, I .459–.660 |
+| 5 | Phạm vi co-success | Khi so evaluations và proximity, text nói rõ "on queries where both methods found a CF" (Results và Discussion) |
+| 6 | Ablation | "K2 and K3 together on top of K1"; riêng K3 ≤ .014 (equivalent) |
+| 7 | Fig. 1 | Caption ghi: xác suất là giả định; các feature không hiển thị có thể khác giữa query và CF nhưng được giữ nguyên khi reset |
+| — | Claim về kNN | Abstract, Discussion và Conclusion giới hạn ở "the kNN check we tested (k = 5, 95th-percentile threshold)" |
+
+**Final checklist:**
+
+| Hạng mục | Kết quả |
+|---|---|
+| Compile | pdflatex + bibtex; 0 warning, 0 overfull; 3 underfull nhẹ ở danh sách contributions (không ảnh hưởng hiển thị) |
+| Số trang | Tổng 12 trang. Nội dung chính khoảng 10.3 trang (Conclusion sang đầu trang 11), dưới giới hạn 11 trang của CFP. Acknowledgments, Disclosure và References không tính |
+| Ẩn danh | Author là "Anonymous". PDF metadata chỉ có Creator = TeX và Producer = pdfTeX-1.40.25, không có Title hay Author. Text không chứa tên, tổ chức hay link repo |
+| Fonts | 25/25 font được embed |
+| References | 12 entry, tất cả đều được cite, bibtex không cảnh báo. Metadata đã xác minh (§7) |
+| Figures | Vector (TikZ), đen trắng, chữ ≥ 6 pt. Đã kiểm tra trực quan bản render |
+| AI-use | Giữ nguyên câu tác giả đã duyệt. **Tác giả tự xác nhận** mức độ review |
+
+**Cần tác giả làm khi nộp** (Confy+): điền thông tin tác giả trên hệ thống; ở bản camera-ready thì bỏ ẩn danh và đổi link repo.

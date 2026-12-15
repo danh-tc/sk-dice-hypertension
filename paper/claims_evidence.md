@@ -20,6 +20,7 @@
 
 | # | Claim (cách viết trong paper) | Bằng chứng J | Bằng chứng I | Trạng thái | Nguồn |
 |---|---|---|---|---|---|
+| A0 | Diagnostic encodings (off_mask, on_literal) cho prediction giống hệt encoding gốc trên mọi factual record (P1) | 30/30 model, max \|Δp\| = 0 | 30/30 model, max \|Δp\| = 0 | **Replicated** (60/60) | `reports/g3/p1_check.csv`; `reports/g6/g3_I/p1_check.csv` |
 | A1 | Với DiCE Random, phần lớn CF prediction-valid mất desired class khi trạng thái OFF-inconsistent được thay bằng structural N/A (SDR_OFF) | .517–.777; cận dưới CI đồng thời ≥ .457, 6/6 cell | .550–.773; cận dưới ≥ .459, 6/6 cell | **Replicated** (frozen G3 rule: Strong trên cả hai cycle) | `reports/g3/E1_sdr_off.csv`; `reports/g6/E1_J_vs_I.csv` |
 | A2 | Shortcut xảy ra dưới cả ba encoding; không chỉ do median imputation | zero .540–.693; median .517–.582; nan .607–.777 | zero .565–.716; median .550–.705; nan .592–.773 | **Replicated** | như A1 |
 | A3 | Encoding thay đổi mức độ: nan > zero (paired) | nan − zero: +.084 [.007, .159] (rf), +.067 [.011, .122] (xgb) | chưa tính contrast trên I | **J only**: chỉ viết là "on the development cycle" | `reports/g3/secondary_contrasts.csv` |

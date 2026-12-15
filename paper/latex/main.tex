@@ -1,5 +1,5 @@
 % Semantic Shortcuts in Clinical Counterfactual Explanations -- RAIDS 2027 short paper (LNICST, llncs)
-% Draft v0.3 (G7). Every number traces to paper/claims_evidence.md. Anonymized for review.
+% Submission version v1.0 (G7, frozen). Built from v0.3 with the author's final minor corrections. Every number traces to paper/claims_evidence.md. Anonymized for review.
 \documentclass[runningheads]{llncs}
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
@@ -25,7 +25,7 @@
 \maketitle
 
 \begin{abstract}
-Health surveys use skip patterns. If a person says they do no vigorous work, the survey never asks how many minutes they do it. These skipped answers are not unknown; they do not exist. Standard counterfactual (CF) generators ignore this structure and may return impossible records. We ask a sharper question: does the CF reach the desired prediction \emph{because of} the impossible part? We call this a \emph{semantic shortcut}. We test it by resetting the impossible answers to ``not applicable'' and querying the same model again. We study hypertension screening on NHANES 2017--2018 with two tree ensembles, three encodings of ``not applicable'', and a protocol frozen before the main runs. Between 51.7\% and 77.7\% of the CFs returned by DiCE Random lose their target class; the simultaneous lower bound is at least 45.7\% in all six settings. The result replicates on the independent 2015--2016 cycle (55.0--77.3\%). A standard nearest-neighbour plausibility check flags at most 19.2\% of these CFs, and in most cases the generator had already evaluated a closer valid CF. Adding codebook rules to the generator removes the shortcut, both as a filter and as a constructor. The constructor's small coverage gain over filtering on the first cycle did not replicate, while its higher evaluation cost and larger CF distance did.
+Health surveys use skip patterns. If a person says they do no vigorous work, the survey never asks how many minutes they do it. These skipped answers are not unknown; they do not exist. Standard counterfactual (CF) generators ignore this structure and may return impossible records. We ask a sharper question: does the CF reach the desired prediction \emph{because of} the impossible part? We call this a \emph{semantic shortcut}. We test it by resetting the impossible answers to ``not applicable'' and querying the same model again. We study hypertension screening on NHANES 2017--2018 with two tree ensembles, three encodings of ``not applicable'', and a protocol frozen before the main runs. Between 51.7\% and 77.7\% of the CFs returned by DiCE Random lose their target class; the simultaneous lower bound is at least 45.7\% in all six settings. The result replicates on the independent 2015--2016 cycle (55.0--77.3\%). A nearest-neighbour plausibility check ($k=5$, 95th-percentile threshold) flags at most 19.2\% of these CFs, and in most cases the generator had already evaluated a closer valid CF. Adding codebook rules to the generator removes the shortcut, both as a filter and as a constructor. The constructor's small coverage gain over filtering on the first cycle did not replicate, while its higher evaluation cost and larger CF distance did.
 \keywords{Counterfactual explanations \and Structural missingness \and Skip patterns \and Explainable AI \and Clinical decision support.}
 \end{abstract}
 
@@ -78,7 +78,7 @@ The \emph{shortcut dependence rate} of a generator is
 \SDR = \frac{\#\{\text{queries whose primary CF is OFF-dependent}\}}{\#\{\text{queries with a primary CF}\}} .
 \label{eq:sdr}
 \end{equation}
-Two secondary diagnostics follow the same idea. An \emph{ON} diagnostic gives an active child that is $\NA$ the literal value 0, and a \emph{DOM} diagnostic projects an out-of-domain child back into $D_c$. The model is never retrained.
+The reset changes only how inconsistent states are encoded. In the original pipeline, the encoder treats a child as N/A only when its \emph{value} is $\NA$; an inactive child that holds a number (as in $x'$) is passed on as that number. The diagnostic $m$ instead encodes every \emph{inactive} child as N/A, whatever its value. For records that obey the codebook the two encodings are identical, and we checked this directly: on all factual records of each cohort, both diagnostic encodings used in this paper (the reset $m$ and the ON diagnostic below) produced identical predictions to the original encoding across all 60 fitted models (maximum absolute probability difference $=0$). Any change in prediction under $m$ therefore comes from the inconsistent part of the CF. Two secondary diagnostics follow the same idea. An \emph{ON} diagnostic gives an active child that is $\NA$ the literal value 0, and a \emph{DOM} diagnostic projects an out-of-domain child back into $D_c$. The model is never retrained.
 
 \begin{figure}[t]
 \centering
@@ -90,7 +90,7 @@ Two secondary diagnostics follow the same idea. An \emph{ON} diagnostic gives an
 \draw[arr] (cf) -- node[above]{K1 reset} (m);
 \node[below=0.2cm of cf, text width=10.5cm, align=center] {Parent is ``No'', so the minutes child must be $\NA$ (rule K1). $x'$ is OFF-inconsistent, and the same model returns the original class after the reset: $x'$ is OFF-dependent (Eq.~\ref{eq:offdep}).};
 \end{tikzpicture}
-\caption{The semantic-shortcut diagnostic. An illustrative example, not a real participant; the probabilities are invented to show the logic.}
+\caption{The semantic-shortcut diagnostic. An illustrative example, not a real participant; the probabilities are hypothetical. Features not shown may differ between the query and the CF, but they are held fixed when $x'$ is reset to $m(x')$; only the inactive child changes.}
 \label{fig:diagnostic}
 \end{figure}
 
@@ -123,7 +123,7 @@ d(x,x') = \sum_{j} \frac{|x_j - x'_j|}{r_j},
 \end{equation}
 except that a change of smoking status costs 1. Each generator returns up to four CFs; the \emph{primary} CF is the one with the smallest $d$ to the query.
 
-\paragraph{Generators and budget.} All generators use DiCE 0.12~\cite{mothilal2020dice}. A budget ledger counts \emph{model evaluations}: one evaluation is one candidate row scored by the model, so a batch of 100 candidates counts as 100. The cap is 1600 evaluations per query. Rows past the cap receive a score that is never prediction-valid. DiCE Genetic first builds a KD-tree from model predictions on the training data. This setup cost does not depend on the query, so we compute it once per model and report it separately from the budget.
+\paragraph{Generators and budget.} All generators use DiCE 0.12~\cite{mothilal2020dice}. A budget ledger counts \emph{model evaluations}: one evaluation is one candidate row scored by the model, so a batch of 100 candidates counts as 100. The cap is 1600 evaluations per query. Rows past the cap receive a score that is never prediction-valid. DiCE Genetic first builds a KD-tree from model predictions on the training data. This setup cost does not depend on the query. It is cached for each model within each worker process, counted separately, and never charged to a query's budget.
 \begin{itemize}
 \item \emph{DiCE Random} and \emph{DiCE Genetic}: the standard methods with default settings.
 \item \emph{Random matched}: DiCE Random without its post-hoc sparsity step. It is the shared sampler for the next two.
@@ -194,7 +194,7 @@ Model & Encoding & J (2017--18) & $n$ & I (2015--16) & $n$ \\
 \label{fig:forest}
 \end{figure}
 
-\paragraph{Shortcuts are common and replicate.} More than half of the CFs returned by DiCE Random are valid only because of an impossible record (Table~\ref{tab:sdr}, Fig.~\ref{fig:forest}). This holds for every model and encoding, and on both cycles, so the frozen decision is Strong on J and the result is Replicated on I. It is not only a problem of median imputation: with zero encoding the rate is still 54--69\% on J. On J, native NaN encoding gave higher rates than zero for both models (paired difference $+0.084$ [0.007, 0.159] for RF and $+0.067$ [0.011, 0.122] for XGB; 95\% intervals).
+\paragraph{Shortcuts are common and replicate.} In every cell, the point estimate shows that more than half of the CFs returned by DiCE Random are valid only because of an impossible record; the simultaneous lower bounds range from 0.457 to 0.707 on J and from 0.459 to 0.660 on I (Table~\ref{tab:sdr}, Fig.~\ref{fig:forest}). This holds for every model and encoding, and on both cycles, so the frozen decision is Strong on J and the result is Replicated on I. It is not only a problem of median imputation: with zero encoding the rate is still 54--69\% on J. On J, native NaN encoding gave higher rates than zero for both models (paired difference $+0.084$ [0.007, 0.159] for RF and $+0.067$ [0.011, 0.122] for XGB; 95\% intervals).
 
 \paragraph{Generator.} DiCE Genetic produced far fewer shortcut CFs (1.5--4.0\% on J; 4.3--18.8\% on I). The two methods differ in several ways at once: Genetic starts from training rows found with its KD-tree, uses a different number of evaluations, and selects outputs differently. We therefore report this only as an association, not as an effect of the search strategy. A version with DiCE's known mutation bug fixed gave similar rates on J (1.5--5.6\%).
 
@@ -245,20 +245,20 @@ Distance $d$ of primary CF & $+$.244 [.212, .276] & $+$.273 [.225, .323] \\
 
 \paragraph{Knowledge removes the shortcut.} On the same sampler and budget, SK-DiCE raises semantic-valid coverage by 62--83 percentage points over Random matched on both cycles. The simultaneous lower bound is at least 0.553 on J and 0.539 on I, and coverage does not drop (Table~\ref{tab:e2}). Semantic consistency is enforced by construction. The observed 100\% semantic-valid coverage additionally reflects the generator's ability to find prediction-valid counterfactuals for all evaluated queries. So this result shows that the shortcut is avoidable, not that SK-DiCE is a better algorithm. Filtering gives a similar gain: its SVC is 0.93--0.98 on J and 0.95--1.00 on I, against 0.17--0.38 for DiCE Random.
 
-\paragraph{Constructor versus filter.} On J, SK-DiCE had a small coverage advantage over filtering (+5.7 points; better in five of six cells). On I, the estimates were below $\delta$ and five of six cells were inconclusive (Table~\ref{tab:filter}). Inconclusive does not mean equivalent: the data support neither a relevant difference nor equivalence. The advantage therefore did not replicate. Two costs did replicate. Filtering needed about 3.3--3.5 times fewer model evaluations, because rejected candidates are never scored, and it returned closer CFs. A likely reason for the distance gap is how $T$ fills in an activated answer: it draws a value uniformly within the domain. The candidate distributions on J are consistent with this (median vigorous-work minutes 235 for SK-DiCE vs.\ 150 for filtering), but we did not test this explanation directly.
+\paragraph{Constructor versus filter.} On J, SK-DiCE had a small coverage advantage over filtering (+5.7 points; better in five of six cells). On I, the estimates were below $\delta$ and five of six cells were inconclusive (Table~\ref{tab:filter}). Inconclusive does not mean equivalent: the data support neither a relevant difference nor equivalence. The advantage therefore did not replicate. Two costs did replicate. On queries where both methods found a CF, filtering needed about 146 fewer model evaluations per query (roughly 3.3--3.5 times fewer), because rejected candidates are never scored, and its primary CFs were closer to the query. A likely reason for the distance gap is how $T$ fills in an activated answer: it draws a value uniformly within the domain. The candidate distributions on J are consistent with this (median vigorous-work minutes 235 for SK-DiCE vs.\ 150 for filtering), but we did not test this explanation directly.
 
 \paragraph{Further analyses on J.} The following were run on J only, as planned.
 \begin{itemize}
-\item \emph{Ablation.} K1 alone was not enough. Adding K2 closed most of the remaining gap ($+0.055$ to $+0.247$ SVC; better in all cells), and adding K3 changed little ($\le0.014$; equivalent in all cells).
+\item \emph{Ablation.} K1 alone was not enough. Adding K2 and K3 together on top of K1 closed the remaining gap ($+0.055$ to $+0.247$ SVC; better in all cells). K3 on its own added little: full SK-DiCE versus K1+K2 differed by at most $0.014$ (equivalent in all cells).
 \item \emph{Budget.} DiCE Random usually stops after about 205--215 evaluations, so the budget only mattered at 100 evaluations. At that budget, SK-DiCE and filtering were equivalent ($+0.017$ [0.001, 0.034]).
 \item \emph{Sensitivity.} E2 stayed better in all cells when we excluded pregnant participants, kept diastolic readings of zero, or used observed instead of codebook ranges for K3.
 \end{itemize}
 
 \section{Discussion and Limitations}
 
-Our main finding concerns the explanation, not the model. Standard CF search can succeed \emph{because} it leaves the set of records that a survey can produce. For skip-pattern data this is common, and it is stable across models, encodings and two independent survey cycles. A typical plausibility threshold does not catch it, and it is avoidable: in most cases the search had already seen a closer valid CF. This suggests that checking whether a CF \emph{breaks} a rule is not enough; one should also check whether its validity \emph{depends} on breaking it. The reset in Eq.~\ref{eq:offdep} is a cheap test for this whenever the data come with a codebook.
+Our main finding concerns the explanation, not the model. Standard CF search can succeed \emph{because} it leaves the set of records that a survey can produce. For skip-pattern data this is common, and it is stable across models, encodings and two independent survey cycles. The kNN plausibility check we tested does not catch it at its usual threshold, and it is avoidable: in most cases the search had already seen a closer valid CF. This suggests that checking whether a CF \emph{breaks} a rule is not enough; one should also check whether its validity \emph{depends} on breaking it. The reset in Eq.~\ref{eq:offdep} is a cheap test for this whenever the data come with a codebook.
 
-The practical fix is simple once the structure is known. Both ways of adding the codebook rules to the generator remove the shortcut. In our setting, filtering was the cheaper option and gave closer CFs, while the constructor's coverage advantage was small and did not replicate. The harder step is to recognise that the structure must be encoded at all.
+The practical fix is simple once the structure is known. Both ways of adding the codebook rules to the generator remove the shortcut. In our setting, filtering was the cheaper option and, where both methods succeeded, gave closer CFs, while the constructor's coverage advantage was small and did not replicate. The harder step is to recognise that the structure must be encoded at all.
 
 \paragraph{Limitations.}
 \begin{itemize}
@@ -274,7 +274,7 @@ The practical fix is simple once the structure is known. Both ways of adding the
 
 \section{Conclusion}
 
-Many counterfactuals for a survey-based hypertension model are valid only because they describe people who could not exist in the survey. This holds across models, encodings and two independent survey cycles, and a standard plausibility check misses most cases. Codebook knowledge removes the problem; the simplest form, filtering, is enough and is cheaper. CF evaluation on survey data should test not only whether a CF breaks the questionnaire's rules, but whether its validity depends on doing so.
+Many counterfactuals for a survey-based hypertension model are valid only because they describe people who could not exist in the survey. This holds across models, encodings and two independent survey cycles, and the kNN plausibility check we tested misses most cases. Codebook knowledge removes the problem; the simplest form, filtering, is enough and is cheaper. CF evaluation on survey data should test not only whether a CF breaks the questionnaire's rules, but whether its validity depends on doing so.
 
 \paragraph{Reproducibility.} The frozen protocol, the deviation log, code, tests, query IDs and summary tables will be released with the camera-ready version. NHANES data are public.
 
