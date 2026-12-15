@@ -1,5 +1,7 @@
 # Semantic Shortcuts in Clinical Counterfactual Explanations: A Knowledge-Guided Study of Structural Missingness
 
+> **Đã thay bằng `paper/latex/main.tex` (v0.2, LNICST).** File này chỉ giữ để đối chiếu.
+
 *Draft v0.1 for author review (G7). This draft follows protocol v1.0 together with DEVIATIONS #2 and #3. Every number is traceable to `paper/claims_evidence.md`. Page limit and template still need to be confirmed for RAIDS 2027.*
 
 ---

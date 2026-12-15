@@ -96,3 +96,46 @@ Bản nháp ở `paper/manuscript_draft.md` (tiếng Anh).
 ## 6. Quyết định đề xuất
 
 G7 ở trạng thái **draft sẵn sàng để tác giả review**. Mục 5 của 03 §G7 còn mở (số trang Leofante, thứ tự tác giả Asael). Không cần thêm thực nghiệm nào.
+
+## 7. Cập nhật lần 2: LaTeX theo LNICST, xác minh reference và CFP (2026-12-15, tối)
+
+**Bản thảo LaTeX:** `paper/latex/main.tex` + `references.bib`. Dùng `llncs.cls` 2.20 trong kit của tác giả.
+- Compile sạch (pdflatex + bibtex), không có warning hay overfull. `main.pdf` dài **8 trang**, gồm khoảng 7 trang nội dung và references.
+- Văn phong: câu ngắn, tiếng Anh mức B2.
+- Bản PDF đã anonymize.
+- Có Acknowledgments (AI-use disclosure) và Disclosure of Interests.
+- **Ghi chú kỹ thuật:** kit 2.20 không có environment `credits`, nên dùng `\subsubsection*`.
+- `paper/manuscript_draft.md` là bản cũ (v0.1), đã được thay bằng LaTeX v0.2.
+
+**CFP RAIDS 2027** (đọc trực tiếp https://raids.eai-conferences.org/2027/call-for-papers/):
+
+| Mục | Nội dung |
+|---|---|
+| Short paper | 6–11 trang, **không tính** appendices và references |
+| Format | Springer LNICST Authors' Kit |
+| Ngôn ngữ, ẩn danh | Tiếng Anh; PDF anonymized; nộp qua EAI Confy+ |
+| Deadline | 01/01/2027 |
+| Notification | 07/02/2027 |
+| Camera-ready | 16/02/2027 |
+| Hội nghị | 10–12/03/2027, Đà Nẵng, hybrid |
+| AI-use | Dùng LLM phải ghi trong Acknowledgements; copy editing bằng AI thì không cần khai |
+
+**Reference đã xác minh** (Crossref API, trang publisher hoặc trang proceedings):
+
+| Ref | Kết quả |
+|---|---|
+| Asael et al., KDD '26 | Thứ tự tác giả theo **Crossref: Asael, Deutch, Frost, Gilad** (bản arXiv abs ghi Asael, Frost, Gilad, Deutch). Trang 33–44, Proc. 32nd ACM SIGKDD V.2. Dùng thứ tự theo Crossref |
+| Leofante et al. | CCIS 3180, **pp. 62–75**, online 18/11/2026, năm in 2027 |
+| Thieu, IJMI | **219**, 106555 (2026), một tác giả (Van Thieu). Dữ liệu BRFSS 2021, external validation trên 2015; DiCE 0.12; taxonomy hướng can thiệp. Khác với paper này: chọn trạng thái *có thể tồn tại nhưng không nên khuyến nghị*, so với trạng thái *bảng hỏi không thể tạo ra* |
+| de Oliveira & Martens | Applied Sciences 11(16):7274, 2021. Có kiểm tra CF vi phạm realistic space (min/max, binary, one-hot) và đo coverage giảm khi bắt buộc realistic; **không** đo validity phụ thuộc vào vi phạm |
+| CARE (Rasouli & Yu) | IJDSA **17(1):13–38**, 2024 (online 2022) |
+| CARLA | NeurIPS Datasets & Benchmarks 2021, Vol. 1; tác giả Pawelczyk, Bielawski, Van den Heuvel, Richter, Kasneci |
+| Pawelczyk et al. | AISTATS 2022, PMLR 151:4574–4594 |
+| Mothilal et al. | FAT* 2020, pp. 607–617 |
+| Mitra et al. | Nature MI 5(1):13–23 (20 tác giả) |
+
+**Thay đổi so với đề xuất trước:**
+- Bỏ CoDeC và các preprint (DANCE, PACE, FCx, TabSODA), theo bản audit của tác giả.
+- Không dùng Geirhos: khác biệt với shortcut learning được viết trong một câu, không cần cite.
+
+**03 §G7, điều kiện 5:** đạt cho mọi reference trong `references.bib`. CDC documentation được cite bằng URL của PAQ và SMQ cho cả hai cycle.
