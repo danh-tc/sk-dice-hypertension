@@ -80,4 +80,5 @@ sk-dice-hypertension/
 ## 6. Trạng thái hiện tại
 
 - G0: protocol **v1.0 frozen** (tag `protocol-v1.0`).
-- G1: hoàn tất, đề xuất GO (`reports/G1_data_knowledge_audit.md`); chờ tác giả review trước G2.
+- G1: GO (`reports/G1_data_knowledge_audit.md`, `reports/G1_independent_audit.md`).
+- G2: đang chạy (DiCE baselines J). **G2a/GeCo đã bỏ** (DEVIATIONS #3). Dừng sau G2 để tác giả review; chưa sang G3.
