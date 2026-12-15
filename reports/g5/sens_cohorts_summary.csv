@@ -1,0 +1,3 @@
+sensitivity,n_queries,E1_strong_cells,E1_sdr_off_range,E1_lo_sim_min,E2_bands,E2_est_range
+nopreg,2337,6,0.514-0.738,0.4551336944958678,"better,better,better,better,better,better",0.583-0.802
+dbp0keep,2727,6,0.558-0.739,0.5020334102202668,"better,better,better,better,better,better",0.625-0.809

@@ -1,0 +1,15 @@
+generator,B,n,expected,complete
+dice_filter,100,2280,2280,True
+dice_filter,400,2280,2280,True
+dice_filter,1600,2280,2280,True
+dice_genetic,1600,2280,2280,True
+dice_genetic_patched,1600,2280,2280,True
+dice_random,1600,2280,2280,True
+dice_random_m,100,2280,2280,True
+dice_random_m,400,2280,2280,True
+dice_random_m,1600,2280,2280,True
+sk_dice,100,2280,2280,True
+sk_dice,400,2280,2280,True
+sk_dice,1600,2280,2280,True
+sk_dice_k1,1600,2280,2280,True
+sk_dice_k12,1600,2280,2280,True
