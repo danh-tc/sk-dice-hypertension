@@ -1,0 +1,173 @@
+{
+  "reader": "pyreadstat 1.3.8",
+  "xpt_zero": {
+    "reference_decode_of_8_zero_bytes": 0.0,
+    "pandas_decode_of_8_zero_bytes": 5.397605346934028e-79,
+    "J.BPX.BPXDI1": {
+      "pandas_tiny_nonzero": 134,
+      "pyreadstat_exact_zero": 134,
+      "cells_differing_gt_1e-9": 0
+    },
+    "J.BPX.BPXDI2": {
+      "pandas_tiny_nonzero": 124,
+      "pyreadstat_exact_zero": 124,
+      "cells_differing_gt_1e-9": 0
+    },
+    "J.BPX.BPXDI3": {
+      "pandas_tiny_nonzero": 127,
+      "pyreadstat_exact_zero": 127,
+      "cells_differing_gt_1e-9": 0
+    },
+    "J.BPX.BPXDI4": {
+      "pandas_tiny_nonzero": 9,
+      "pyreadstat_exact_zero": 9,
+      "cells_differing_gt_1e-9": 0
+    },
+    "J.SMQ.SMD641": {
+      "pandas_tiny_nonzero": 38,
+      "pyreadstat_exact_zero": 38,
+      "cells_differing_gt_1e-9": 0
+    },
+    "J.PAQ.PAD680": {
+      "pandas_tiny_nonzero": 3,
+      "pyreadstat_exact_zero": 3,
+      "cells_differing_gt_1e-9": 0
+    },
+    "I.BPX.BPXDI1": {
+      "pandas_tiny_nonzero": 58,
+      "pyreadstat_exact_zero": 58,
+      "cells_differing_gt_1e-9": 0
+    },
+    "I.BPX.BPXDI2": {
+      "pandas_tiny_nonzero": 66,
+      "pyreadstat_exact_zero": 66,
+      "cells_differing_gt_1e-9": 0
+    },
+    "I.BPX.BPXDI3": {
+      "pandas_tiny_nonzero": 77,
+      "pyreadstat_exact_zero": 77,
+      "cells_differing_gt_1e-9": 0
+    },
+    "I.BPX.BPXDI4": {
+      "pandas_tiny_nonzero": 8,
+      "pyreadstat_exact_zero": 8,
+      "cells_differing_gt_1e-9": 0
+    },
+    "I.SMQ.SMD641": {
+      "pandas_tiny_nonzero": 51,
+      "pyreadstat_exact_zero": 51,
+      "cells_differing_gt_1e-9": 0
+    },
+    "I.PAQ.PAD680": {
+      "pandas_tiny_nonzero": 2,
+      "pyreadstat_exact_zero": 2,
+      "cells_differing_gt_1e-9": 0
+    }
+  },
+  "J": {
+    "full_n_pos": [
+      5083,
+      1176
+    ],
+    "paq_only_n_pos": [
+      5097,
+      1181
+    ],
+    "legacy_rule_n_pos": [
+      5111,
+      1189
+    ],
+    "full_exclusions_by_block": [
+      [
+        "age",
+        0
+      ],
+      [
+        "bp/bmi/pad680",
+        404
+      ],
+      [
+        "paq",
+        32
+      ],
+      [
+        "smq",
+        14
+      ]
+    ],
+    "smk_never_former_current": [
+      3032,
+      1172,
+      879
+    ],
+    "structural_na_share_full": {
+      "VIG_WORK": 0.7551,
+      "MOD_WORK": 0.5725,
+      "TRANSPORT": 0.7531,
+      "VIG_REC": 0.7476,
+      "MOD_REC": 0.5937
+    },
+    "smd650_na_share": 0.8271,
+    "semantic_valid_full": [
+      5083,
+      5083
+    ],
+    "semantic_valid_paq_only": [
+      5097,
+      5097
+    ]
+  },
+  "I": {
+    "full_n_pos": [
+      5402,
+      1023
+    ],
+    "paq_only_n_pos": [
+      5420,
+      1027
+    ],
+    "legacy_rule_n_pos": [
+      5433,
+      1029
+    ],
+    "full_exclusions_by_block": [
+      [
+        "age",
+        1009
+      ],
+      [
+        "bp/bmi/pad680",
+        288
+      ],
+      [
+        "paq",
+        27
+      ],
+      [
+        "smq",
+        18
+      ]
+    ],
+    "smk_never_former_current": [
+      3222,
+      1195,
+      985
+    ],
+    "structural_na_share_full": {
+      "VIG_WORK": 0.7929,
+      "MOD_WORK": 0.6185,
+      "TRANSPORT": 0.7736,
+      "VIG_REC": 0.7403,
+      "MOD_REC": 0.5872
+    },
+    "smd650_na_share": 0.8177,
+    "semantic_valid_full": [
+      5402,
+      5402
+    ],
+    "semantic_valid_paq_only": [
+      5420,
+      5420
+    ]
+  }
+}
