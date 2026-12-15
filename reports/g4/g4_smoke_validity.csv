@@ -1,0 +1,4 @@
+generator,n_queries,status,n_logged_candidates,n_logged_violating,n_verified_outputs,n_outputs_violating,violated_rule_types,only_expected_types,coverage,used_mean,unverified_outputs
+sk_dice,60,"{""ok"": 60}",12300,0,240,0,-,True,1.0,205.0,0
+sk_dice_k1,60,"{""ok"": 60}",12500,2235,240,87,"K2,K3",True,1.0,208.33333333333334,0
+sk_dice_k12,60,"{""ok"": 60}",12300,15,240,0,K3,True,1.0,205.0,0

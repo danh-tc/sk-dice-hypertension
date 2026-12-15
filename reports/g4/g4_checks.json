@@ -1,0 +1,10 @@
+{
+  "model_hashes_unchanged": true,
+  "n_models": 30,
+  "sk_dice_100pct_K1_K3": true,
+  "ablations_expected_rule_types": true,
+  "deterministic_reruns": 12,
+  "deterministic": true,
+  "same_raw_stream_as_dice_random_m": true,
+  "engineering_GO": true
+}
