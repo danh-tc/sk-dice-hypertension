@@ -90,7 +90,8 @@ def main():
 
     # ---- replication decision (00 §10.5 / 03 §G6), using the frozen G3 rule computed by g3_analyze on I ----
     g3I = json.loads((Path(a.g3) / "g3_summary.json").read_text())
-    rd = lambda p: pd.read_csv(p).assign(encoding=lambda d: d["encoding"].fillna("nan"))  # "nan" is an encoding name
+    # "nan" is an encoding name: only empty fields are missing values, so the label is read as the string "nan"
+    rd = lambda p: pd.read_csv(p, keep_default_na=False, na_values=[""])  # noqa: E731
     e1I = rd(Path(a.g3) / "E1_sdr_off.csv")
     e1J = rd(Path(a.j_g3) / "E1_sdr_off.csv")
     k = ["generator", "clf", "encoding"]

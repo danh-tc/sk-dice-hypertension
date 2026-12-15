@@ -23,10 +23,11 @@ Không có lỗi runtime. Chỉ có `FutureWarning` của pandas, giống ở J.
 
 - **Replication level: Replicated.** G3 rule áp trên I ra **Strong ở 6/6 cell**: cận dưới CI đồng thời của `dice_random` SDR_OFF ≥ ρ ở cả 6 cell, cùng chiều với J.
 - **E2 replicate:** sk_dice − dice_random_m có ΔSVC-primary từ **+.627 đến +.818**, band **better ở 6/6** (CI đồng thời). ΔCoverage = 0.
-- **SK-DiCE vs Filtering không replicate mức "better" của J:**
+- **Lợi thế coverage nhỏ của SK-DiCE so với Filtering ở J không replicate:**
   - Trên I, ΔSVC-primary là 0 đến +.046. Band: **equivalent ở 1 cell, inconclusive ở 5 cell**.
   - Pooled: +.035 [.022, .052], inconclusive.
-  - Trade-off chi phí và proximity giống J: Filtering dùng khoảng 52–63 evaluation so với khoảng 206 của SK-DiCE, và CF của Filtering gần hơn (ΔL1 +.273).
+  - Inconclusive **không** có nghĩa là tương đương. Trên I không đủ bằng chứng cho "SK-DiCE hơn" theo band đã freeze, cũng không đủ cho "tương đương".
+  - Trade-off chi phí và proximity replicate: Filtering dùng khoảng 52–63 evaluation so với khoảng 206 của SK-DiCE, và CF của Filtering gần hơn (ΔL1 +.273).
 - **Engineering:** query-key check exact trên cả J và I. Mọi generator đều 1044/1044 query, 0 lỗi, 0 stalled. P1 đạt 30/30 model.
 - Không thay đổi model, generator, threshold hay tiêu chí nào. Không tune SK-DiCE trên I.
 
@@ -51,7 +52,7 @@ python scripts/g6_analyze.py --run outputs/g2/I --g3 reports/g6/g3_I --j-g3 repo
 
 | | J | I |
 |---|---|---|
-| Cohort n | 5,097 (full) | 5,402 |
+| Cohort n | 5,083 | 5,402 |
 | AUROC (min–max) | .724–.764 | rf .718–.769; xgb .716–.758 |
 | Query mỗi encoding (rf / xgb) | 251 / 509 | **88 / 260** |
 | Số người có query (rf / xgb) | 175 / 379 | 65 / 203 |
@@ -141,12 +142,13 @@ SDR_OFF là **.043–.188**; cận dưới CI đồng thời từ 0 đến .049.
 | sk_dice − dice_filter | 1,007 | +.273 [.225, .323] | +.008 [−.011, .027] | +146 [144, 148] |
 | sk_dice − dice_random_m | 1,044 | +.163 [.112, .217] | −.182 [−.213, −.151] | +0.2 [−0.5, 0.8] |
 
-### Diễn giải
+### Diễn giải (đã chỉnh theo review của tác giả)
 
-- Trên I, mức chênh coverage giữa SK-DiCE và Filtering nhỏ hơn J và **dưới δ**. Ước lượng điểm ở 5/6 cell < δ, nên band là inconclusive hoặc equivalent, không còn "better".
-- Kết luận ổn định trên cả hai cycle là **SK-DiCE ≈ Filtering** về SVC và coverage, trong khi Filtering rẻ hơn khoảng 3.3 lần về model evaluation và cho CF gần hơn.
-- Đây đúng là hàng "SK ≈ Filtering" trong 00 §10.4: failure mode dễ khắc phục khi đã biết structural knowledge; vấn đề là standard CF không dùng knowledge đó.
-- Mức "better" nhỏ của J (khoảng 6 điểm %) **không replicate**. Không claim SK-DiCE hơn Filtering.
+- Trên I, ước lượng điểm của ΔSVC-primary nhỏ hơn J và dưới δ ở 6/6 cell. Band là inconclusive (5/6) hoặc equivalent (1/6, rf median, nơi cả hai đạt 1.000).
+- **Inconclusive không phải equivalence.** Trên I, CI 95% của 5 cell còn vượt quá δ, nên không thể kết luận hai phương pháp tương đương.
+- Kết luận chính xác: lợi thế coverage nhỏ của SK-DiCE so với Filtering ở J (khoảng 6 điểm %) **không được replicate nhất quán**. Ngược lại, chi phí evaluation cao hơn (+146) và proximity kém hơn (ΔL1 +.244 ở J, +.273 ở I) **replicate** trên cả hai cohort.
+- Cả hai cách dùng knowledge (constructor và filter) đều nâng mạnh semantic-valid coverage so với standard DiCE.
+- Cách viết đề xuất cho paper: *"Both knowledge-guided construction and semantic filtering substantially improve semantic-valid coverage over standard DiCE. However, the modest coverage advantage of SK-DiCE over filtering observed in the first cohort was not consistently replicated, while its higher evaluation cost and proximity penalty persisted across both cohorts."*
 
 ## 7. Claims sau G6
 
@@ -156,7 +158,7 @@ SDR_OFF là **.043–.188**; cận dưới CI đồng thời từ 0 đến .049.
 | Genetic thấp hơn nhiều (association với KD-tree init) | .015–.040 | .043–.188 | Cùng chiều; trên I cao hơn |
 | kNN τ95 không phát hiện shortcut | 6/6 | 6/6 | Replicated |
 | SK-DiCE nâng SVC so với base sampler, không mất coverage (E2) | better 6/6 | better 6/6 | Replicated |
-| SK-DiCE vs Filtering về SVC | better 5/6, equivalent 1/6 | inconclusive 5/6, equivalent 1/6 | **Không replicate "better"**; báo ≈ |
+| SK-DiCE vs Filtering về SVC | better 5/6, equivalent 1/6 | inconclusive 5/6, equivalent 1/6 | **Không replicate**; inconclusive, không phải equivalence |
 | Filtering rẻ hơn và cho CF gần hơn | có | có | Trade-off ổn định |
 | SDR_ON | n nhỏ | insufficient 6/6 | Không claim |
 
@@ -164,6 +166,7 @@ SDR_OFF là **.043–.188**; cận dưới CI đồng thời từ 0 đến .049.
 
 - **Không có deviation mới.**
 - `g6_analyze.py` ban đầu đọc encoding "nan" thành NaN khi merge J với I: `E2_J_vs_I.csv` thiếu 6 dòng và `E1_J_vs_I.csv` để trống nhãn. Lỗi đã sửa ở `6495c89`, rồi chạy lại `g6_analyze` (19 giây). Số liệu và quyết định không đổi.
+- Sau review: `g6_analyze` đọc CSV với `keep_default_na=False, na_values=[""]`, để nhãn "nan" được giữ nguyên thay vì đổi mọi giá trị thiếu thành "nan". `g6_query_keys` xác định model theo metadata trong từng record và đếm số record có metadata không khớp tên file hoặc thư mục generator (`metadata_mismatch`).
 - RF trên I chỉ có 88 query (65 người) mỗi encoding, nên CI rộng.
 - Cách hiểu "cùng chiều" cho mức Partial: dice_random SDR_OFF est ≥ ρ. Ở đây không cần dùng, vì đã đạt Replicated.
 - I là cycle độc lập nhất, chưa từng dùng trong exploratory (00, đầu file).
