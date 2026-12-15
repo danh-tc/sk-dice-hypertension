@@ -1,0 +1,140 @@
+PASS YAML parses to a mapping
+PASS section 'protocol_version' present
+PASS section 'cycles' present
+PASS key 'cycles.dev' present
+PASS key 'cycles.replication' present
+PASS key 'cycles.pool_cycles' present
+PASS section 'label' present
+PASS key 'label.rule' present
+PASS key 'label.dbp_zero_as_missing' present
+PASS key 'label.medication_aware' present
+PASS key 'label.survey_weights' present
+PASS section 'cohort' present
+PASS key 'cohort.min_age' present
+PASS key 'cohort.exclude_pregnant' present
+PASS key 'cohort.exclusion_order' present
+PASS section 'features' present
+PASS key 'features.immutable' present
+PASS key 'features.free' present
+PASS key 'features.groups' present
+PASS key 'features.derived' present
+PASS key 'features.activation' present
+PASS key 'features.structural_na_storage' present
+PASS key 'features.forbidden_prefixes' present
+PASS section 'knowledge' present
+PASS key 'knowledge.registry' present
+PASS key 'knowledge.k3_domain' present
+PASS key 'knowledge.domains' present
+PASS section 'encodings' present
+PASS key 'encodings.zero' present
+PASS key 'encodings.median' present
+PASS key 'encodings.nan' present
+PASS section 'na_rules' present
+PASS key 'na_rules.child' present
+PASS key 'na_rules.off_mask' present
+PASS key 'na_rules.on_literal' present
+PASS section 'split' present
+PASS key 'split.test_size' present
+PASS key 'split.stratify' present
+PASS section 'seeds' present
+PASS section 'threshold' present
+PASS section 'classifiers' present
+PASS key 'classifiers.rf' present
+PASS key 'classifiers.xgb' present
+PASS key 'classifiers.tuning' present
+PASS section 'queries' present
+PASS key 'queries.definition' present
+PASS key 'queries.cap_per_cycle_classifier_seed' present
+PASS key 'queries.frozen_before_generation' present
+PASS key 'queries.desired_class' present
+PASS section 'generation' present
+PASS key 'generation.search_space' present
+PASS key 'generation.total_cfs' present
+PASS key 'generation.rng_seed' present
+PASS key 'generation.primary_cf' present
+PASS key 'generation.budget' present
+PASS key 'generation.matched_search' present
+PASS key 'generation.generators' present
+PASS section 'metrics' present
+PASS key 'metrics.primary' present
+PASS key 'metrics.rq2_endpoint' present
+PASS key 'metrics.shortcut_types' present
+PASS key 'metrics.knn' present
+PASS section 'statistics' present
+PASS key 'statistics.ci' present
+PASS key 'statistics.simultaneous_ci' present
+PASS key 'statistics.primary_estimands' present
+PASS key 'statistics.practical_relevance_rho' present
+PASS key 'statistics.interpretation_band_delta' present
+PASS section 'gates' present
+PASS key 'gates.g3_strong' present
+PASS key 'gates.g3_narrowed' present
+PASS key 'gates.g2_auroc_floor' present
+PASS key 'gates.g2a_geco' present
+PASS queries.frozen_before_generation == true
+PASS queries.desired_class == 0
+PASS generator 'dice_random' defined
+PASS generator 'dice_genetic' defined
+PASS generator 'dice_genetic_patched' defined
+PASS generator 'dice_random_m' defined
+PASS generator 'dice_filter' defined
+PASS generator 'sk_dice' defined
+PASS generator 'sk_dice_k1' defined
+PASS generator 'sk_dice_k12' defined
+PASS generator 'geco' defined
+PASS generator 'post_filter' defined
+PASS seeds 42-46
+PASS rho == 0.10
+PASS delta == 0.05
+PASS primary budget cap 1600
+PASS ledger never raises on cap
+PASS rule IDs unique (43 rules)
+PASS child PAQ610 has K1, K2, K3
+PASS child PAD615 has K1, K2, K3
+PASS child PAQ625 has K1, K2, K3
+PASS child PAD630 has K1, K2, K3
+PASS child PAQ640 has K1, K2, K3
+PASS child PAD645 has K1, K2, K3
+PASS child PAQ655 has K1, K2, K3
+PASS child PAD660 has K1, K2, K3
+PASS child PAQ670 has K1, K2, K3
+PASS child PAD675 has K1, K2, K3
+PASS child SMK_STATUS has K1, K2, K3
+PASS child SMD650 has K1, K2, K3
+PASS YAML group VIG_WORK matches registry layout
+PASS YAML group MOD_WORK matches registry layout
+PASS YAML group TRANSPORT matches registry layout
+PASS YAML group VIG_REC matches registry layout
+PASS YAML group MOD_REC matches registry layout
+PASS YAML SMOKING group = SMQ020 -> SMK_STATUS -> SMD650
+PASS structural N/A sentinel = 0
+PASS SMOKING state SMQ020=0 SMK_STATUS=0 SMD650=0: formal=[] registry=[]
+PASS SMOKING state SMQ020=0 SMK_STATUS=0 SMD650=10: formal=[('K1', 'SMD650')] registry=[('K1', 'SMD650')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=0 SMD650=200: formal=[('K1', 'SMD650')] registry=[('K1', 'SMD650')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=1 SMD650=0: formal=[('K1', 'SMK_STATUS')] registry=[('K1', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=1 SMD650=10: formal=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=1 SMD650=200: formal=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=2 SMD650=0: formal=[('K1', 'SMK_STATUS')] registry=[('K1', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=2 SMD650=10: formal=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=2 SMD650=200: formal=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=3 SMD650=0: formal=[('K1', 'SMK_STATUS')] registry=[('K1', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=3 SMD650=10: formal=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=0 SMK_STATUS=3 SMD650=200: formal=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K1', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=0 SMD650=0: formal=[('K2', 'SMK_STATUS')] registry=[('K2', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=0 SMD650=10: formal=[('K1', 'SMD650'), ('K2', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K2', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=0 SMD650=200: formal=[('K1', 'SMD650'), ('K2', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K2', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=1 SMD650=0: formal=[] registry=[]
+PASS SMOKING state SMQ020=1 SMK_STATUS=1 SMD650=10: formal=[('K1', 'SMD650')] registry=[('K1', 'SMD650')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=1 SMD650=200: formal=[('K1', 'SMD650')] registry=[('K1', 'SMD650')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=2 SMD650=0: formal=[('K2', 'SMD650')] registry=[('K2', 'SMD650')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=2 SMD650=10: formal=[] registry=[]
+PASS SMOKING state SMQ020=1 SMK_STATUS=2 SMD650=200: formal=[('K3', 'SMD650')] registry=[('K3', 'SMD650')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=3 SMD650=0: formal=[('K3', 'SMK_STATUS')] registry=[('K3', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=3 SMD650=10: formal=[('K1', 'SMD650'), ('K3', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K3', 'SMK_STATUS')]
+PASS SMOKING state SMQ020=1 SMK_STATUS=3 SMD650=200: formal=[('K1', 'SMD650'), ('K3', 'SMK_STATUS')] registry=[('K1', 'SMD650'), ('K3', 'SMK_STATUS')]
+PASS SMQ020=1, SMK_STATUS=NA, SMD650=10 -> K2_STATUS + K1_SMD650 (inactive descendant)
+PASS PAQ enumeration: 120 states compared, formal == registry
+INFO SMOKING states compared: 24
+
+OVERALL: PASS
+
