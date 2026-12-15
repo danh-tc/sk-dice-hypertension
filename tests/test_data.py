@@ -76,3 +76,14 @@ def test_pregnancy_sensitivity():
     raw = make_raw([{"RIDEXPRG": 1, "RIAGENDR": 2}, {}])
     assert len(build_cohort(raw).data) == 2
     assert len(build_cohort(raw, exclude_pregnant=True).data) == 1
+
+
+def test_xport_zero_artefact_fixed():
+    from sk_dice.data import fix_xport_zeros
+    df = pd.DataFrame({"SEQN": [1.0, 2.0], "BPXDI1": [5.397605346934028e-79, 70.0], "PAD680": [5.4e-79, 300.0]})
+    out = fix_xport_zeros(df.copy())
+    assert out.loc[0, "BPXDI1"] == 0.0 and out.loc[0, "PAD680"] == 0.0 and out.loc[1, "BPXDI1"] == 70.0
+    raw = make_raw([{"BPXDI1": 5.397605346934028e-79, "BPXDI2": 5.397605346934028e-79}])
+    raw = {k: fix_xport_zeros(v) for k, v in raw.items()}
+    c = build_cohort(raw)
+    assert len(c.data) == 0 and c.extras["dbp_zero_readings"] == 2

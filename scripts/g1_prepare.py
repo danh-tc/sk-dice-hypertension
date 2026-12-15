@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from sk_dice import data as D  # noqa: E402
-from sk_dice.rules import RegistryValidator, activation, classify, is_valid, violations  # noqa: E402
+from sk_dice.rules import RegistryValidator, activation, classify, free_domain_ok, is_valid, violations  # noqa: E402
 from sk_dice.schema import NA, PAQ_GROUPS, canonical_features, children  # noqa: E402
 
 REQUIRED_VARS = {
@@ -97,7 +97,8 @@ def rule_check(df: pd.DataFrame, use_smoking: bool, registry: Path) -> dict:
         "rows": int(len(X)),
         "valid_rows_formal": int(is_valid(X).sum()),
         "rows_with_registry_violation": int(reg_viol),
-        "classify_counts": {k: int(n) for k, n in classify(X).value_counts().items()},
+        "classify_counts_K1_K3": {k: int(n) for k, n in classify(X).value_counts().items()},
+        "free_or_parent_domain_violations": int((~free_domain_ok(X)).sum()),
         "violations_by_rule": {k: int(n) for k, n in v.sum().items() if n > 0},
     }
 
@@ -122,6 +123,7 @@ def main() -> int:
         raw = D.load_raw(raw_dir, cyc)
         res: dict = {"missing_required_vars": {f: [v for v in vs if v not in raw[f]] for f, vs in REQUIRED_VARS.items()}}
         res["raw_rows"] = {f: int(len(df)) for f, df in raw.items()}
+        res["exact_zero_cells_after_fix"] = {f: int((df.select_dtypes(include="number") == 0).sum().sum()) for f, df in raw.items()}
 
         paq_only = D.build_cohort(raw, use_smoking=False, dbp_zero_as_missing=cfg["label"]["dbp_zero_as_missing"])
         full = D.build_cohort(raw, use_smoking=True, dbp_zero_as_missing=cfg["label"]["dbp_zero_as_missing"])

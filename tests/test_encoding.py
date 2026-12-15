@@ -80,7 +80,7 @@ def test_median_fit_on_train_only():
 
 
 # --- 24-state enumeration of the nested SMOKING chain, 3 encodings x 3 NA rules ---
-STATES = list(itertools.product([0, 1], [NA, 1, 2, 3], [NA, 10]))
+STATES = list(itertools.product([0, 1], [NA, 1, 2, 3], [NA, 10, 200]))  # superset of protocol's 18 states
 
 
 def expected_smoking(e, rule, s020, st, cig, fill):

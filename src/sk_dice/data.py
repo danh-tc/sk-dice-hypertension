@@ -29,6 +29,17 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+XPORT_ZERO_EPS = 1e-70
+
+
+def fix_xport_zeros(df: pd.DataFrame) -> pd.DataFrame:
+    """pandas.read_sas decodes SAS XPORT 0 as ~5.4e-79 (IBM float artefact). Map |x| < 1e-70 to exact 0."""
+    num = df.select_dtypes(include="number").columns
+    vals = df[num]
+    df[num] = vals.mask(vals.abs() < XPORT_ZERO_EPS, 0.0)
+    return df
+
+
 def load_raw(raw_dir: Path, cycle: str) -> dict[str, pd.DataFrame]:
     folder, suf = CYCLES[cycle]
     out = {}
@@ -38,6 +49,7 @@ def load_raw(raw_dir: Path, cycle: str) -> dict[str, pd.DataFrame]:
         if path is None:
             raise FileNotFoundError(f"missing {name}{suf}.xpt in {raw_dir / folder}")
         df = pd.read_sas(path, format="xport")
+        df = fix_xport_zeros(df)
         df["SEQN"] = df["SEQN"].astype(int)
         out[name] = df
     return out

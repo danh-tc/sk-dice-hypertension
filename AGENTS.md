@@ -41,7 +41,7 @@ Với mỗi gate:
 | Gate | Điều kiện vào | Điều kiện ra (tóm tắt; chi tiết ở 03) | HOLD → |
 |---|---|---|---|
 | G0 | — | tác giả final-review; tag `protocol-v1.0` | sửa protocol |
-| G1 | G0 GO | 100% factual thoả rule; tests (kể cả 18 trạng thái SMOKING); exclusion log; SMQ S1–S6 | SMQ fail → PAQ-only (không thay bằng ALQ) |
+| G1 | G0 GO | 100% factual thoả rule; tests (enumeration SMOKING: 18 trạng thái theo protocol; code dùng 24, là superset có thêm SMK_STATUS ngoài miền); exclusion log; SMQ S1–S6 | SMQ fail → PAQ-only (không thay bằng ALQ) |
 | G2 | G1 GO | AUROC ≥ 0.65; DiCE chạy đủ; `BudgetLedger` có test; query IDs frozen | sửa pipeline |
 | G2a | G1 GO | GeCo F1–F5 trong timebox 1 ngày | fallback đã freeze (00 §6) |
 | G3 | G2 GO | P1 trên 30 model; E1 theo Strong/Narrowed; kNN branch | báo negative, tác giả chọn hướng |
