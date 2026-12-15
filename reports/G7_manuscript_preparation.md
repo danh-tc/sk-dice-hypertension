@@ -170,7 +170,7 @@ Không chạy thêm thực nghiệm. Figure 3 vẽ bằng TikZ, sinh từ `repor
 |---|---|---|
 | 1 | Encoder gốc và masking | Thêm đoạn giải thích: encoder gốc coi child là N/A theo **giá trị** (= ⊥); diagnostic `m` encode mọi child **inactive** thành N/A, bất kể giá trị |
 | 2 | P1 | Thêm câu: trên mọi factual record, hai diagnostic encoding cho prediction giống hệt ở 60/60 model, max \|Δp\| = 0. Nguồn: `p1_check.csv` của J và I; `check_P1` chạy trên toàn bộ cohort. Thêm dòng A0 vào claims–evidence matrix |
-| 3 | KD-tree setup | "cached for each model within each worker process, counted separately, never charged to a query's budget". Đúng với code: cache theo `DiceRunner`; mỗi worker process dựng runner riêng |
+| 3 | KD-tree setup | "builds a KD-tree from model predictions on the training data (3,558 rows on J; 3,781 on I)… recorded separately and never counted toward a query's evaluation budget". Đã kiểm tra log: J 111/111 và I 60/60 file ghi đúng số dòng train. Cache nằm trong `DiceRunner`, nên với multiprocessing KD-tree có thể được dựng lại mỗi lần tạo runner. Việc này chỉ ảnh hưởng tốc độ, không ảnh hưởng kết quả hay budget. Paper không còn câu "once per model" |
 | 4 | "Hơn một nửa" | Viết là point estimate > 0.5 ở mọi cell; báo thêm khoảng cận dưới CI đồng thời: J .457–.707, I .459–.660 |
 | 5 | Phạm vi co-success | Khi so evaluations và proximity, text nói rõ "on queries where both methods found a CF" (Results và Discussion) |
 | 6 | Ablation | "K2 and K3 together on top of K1"; riêng K3 ≤ .014 (equivalent) |

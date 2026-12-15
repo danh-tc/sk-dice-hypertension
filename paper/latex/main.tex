@@ -123,7 +123,7 @@ d(x,x') = \sum_{j} \frac{|x_j - x'_j|}{r_j},
 \end{equation}
 except that a change of smoking status costs 1. Each generator returns up to four CFs; the \emph{primary} CF is the one with the smallest $d$ to the query.
 
-\paragraph{Generators and budget.} All generators use DiCE 0.12~\cite{mothilal2020dice}. A budget ledger counts \emph{model evaluations}: one evaluation is one candidate row scored by the model, so a batch of 100 candidates counts as 100. The cap is 1600 evaluations per query. Rows past the cap receive a score that is never prediction-valid. DiCE Genetic first builds a KD-tree from model predictions on the training data. This setup cost does not depend on the query. It is cached for each model within each worker process, counted separately, and never charged to a query's budget.
+\paragraph{Generators and budget.} All generators use DiCE 0.12~\cite{mothilal2020dice}. A budget ledger counts \emph{model evaluations}: one evaluation is one candidate row scored by the model, so a batch of 100 candidates counts as 100. The cap is 1600 evaluations per query. Rows past the cap receive a score that is never prediction-valid. DiCE Genetic first builds a KD-tree from model predictions on the training data (3{,}558 rows on J; 3{,}781 on I). This setup cost does not depend on the query; it is recorded separately and never counted toward a query's evaluation budget.
 \begin{itemize}
 \item \emph{DiCE Random} and \emph{DiCE Genetic}: the standard methods with default settings.
 \item \emph{Random matched}: DiCE Random without its post-hoc sparsity step. It is the shared sampler for the next two.
