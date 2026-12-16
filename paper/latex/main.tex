@@ -81,7 +81,7 @@ Leofante et al.\cite{leofante2027incomplete} and Kanamori et al.\cite{kanamori20
 CFs can resemble adversarial examples and may fall outside the distribution of real data~\cite{pawelczyk2022adversarial}. Existing benchmarks use nearest-neighbour distances to assess CF plausibility~\cite{pawelczyk2021carla}.
 
 \paragraph{Research gap.}
-Previous studies detect, prevent or repair constraint violations in CFs. However, how often CFs rely on violations of survey applicability rules to achieve the desired prediction remains unclear. We address this gap by measuring semantic shortcut dependence under structural missingness and integrating survey rules into CF generation to prevent such shortcuts. We further evaluate the effectiveness and model evaluation costs of rule-based repair and filtering under matched search conditions.
+Detecting a rule violation does not establish whether a CF relies on that violation to achieve the desired prediction. This dependence remains insufficiently studied in survey data with structural missingness. We address this gap by introducing a reset-based diagnostic and a metric to measure semantic shortcut dependence. We also integrate survey rules into CF generation and compare rule-based repair and filtering under matched search conditions.
 
 \section{Methodology}
 
