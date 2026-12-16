@@ -21,3 +21,15 @@ Scope: manuscript text only. **No experiment, rerun, statistical re-analysis, so
 15. **Moved to appendix (D5).** K2/K3 secondary diagnostics (A), protocol deviations and software versions (B), kNN categories, sensitivity, post-hoc sparsity, cohort ranges 0.583–0.802 / 0.625–0.809 (C). Numbers unchanged from v2.2 or taken directly from saved CSVs.
 16. **Declarations (D1, D2).** Data and Code Availability provisional (location withheld for anonymity, no new release commitment). Acknowledgments name Claude and ChatGPT with roles (pending author confirmation).
 17. **Figure 2 / Algorithm 1 (M25/M26).** Fig. 2 text matches the sampler (sweeps, ≥2 sweeps, four valid rows, cap of 1600). Algorithm 1 has explicit input/output; output passes K1–K3 but is not necessarily prediction-valid. Alt text updated.
+
+## v2.3.1 — Final Consistency Patch (Phase 3)
+
+No numerical result, RQ, endpoint or threshold changed. No experiment or rerun.
+
+- F01 Introduction: "However, a constraint violation alone does not establish that prediction validity depends on it."
+- F02 Sampler: full stopping conditions (≥2 sweeps and ≥4 distinct valid rows, or sweeps exhausted after one per mutable feature, 19); feature per sweep drawn with replacement; DiCE internal validity p ≤ 0.5 vs study criterion p < 0.5. Fig. 2 and alt text updated.
+- F03 Robustness scope: "Unless otherwise stated, robustness analyses were conducted on the 2017–2018 cycle"; both-cycle diagnostics (K2/K3, post-hoc sparsity) now marked; limitation narrowed to ablation, budget and cohort analyses.
+- F04 Conclusion: kNN result stated on primary CFs of DiCE Random and DiCE Genetic pooled per cell.
+- F05 Budget: scoped to tested budgets 100/400/1600; equivalence at 100 kept (+0.017 [0.001, 0.034]).
+- F06 Acknowledgments: separate Claude / ChatGPT roles (author's provisional wording, not confirmed by all authors).
+- Page-budget trims (wording only).

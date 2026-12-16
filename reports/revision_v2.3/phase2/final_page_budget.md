@@ -50,3 +50,7 @@ Net effect: the main text stayed the same length while gaining the accurate samp
 - LaTeX warnings: 0; overfull hboxes: 0; remaining underfull boxes only in bibliography URLs (cosmetic).
 - All fonts embedded (pdffonts: no non-embedded font).
 - PDF metadata: no author field; Creator "TeX".
+
+## v2.3.1 (Phase 3)
+
+Total 14 pages; counted main content 11 pages (Conclusion ends on p11; Data and Code Availability at the bottom of p11; Acknowledgments, Disclosure and Appendix p12–13; References p13–14). Abstract unchanged (243 words). F01–F06 added ≈+55 words; offset by ≈−30 words of wording trims plus the shorter F01 sentence. No layout changes.

@@ -61,7 +61,7 @@ Fig.~\ref{fig:diagnostic} shows how this can go wrong: for a person flagged as h
 \label{fig:diagnostic}
 \end{figure}
 
-Standard CF methods often violate data constraints~\cite{asael2026denial,deoliveira2021benchmark,schleich2021geco}, but a violation alone does not make an explanation wrong: the model may change its prediction for other reasons. We separate a \emph{constraint violation} (the CF breaks a survey rule) from \emph{shortcut dependence} (the CF loses the desired class when the violation is reset); a CF with both is a \emph{semantic shortcut}, and not every inconsistent CF is one. Unlike shortcut learning, this concerns the explanation, not training: the model is fixed, and we ask whether the returned CF relies on the model's response to an inconsistent record. Our two research questions (RQs) were frozen before the main experiments:
+Standard CF methods often violate data constraints~\cite{asael2026denial,deoliveira2021benchmark,schleich2021geco}, However, a constraint violation alone does not establish that prediction validity depends on it. We separate a \emph{constraint violation} (the CF breaks a survey rule) from \emph{shortcut dependence} (the CF loses the desired class when the violation is reset); a CF with both is a \emph{semantic shortcut}, and not every inconsistent CF is one. Unlike shortcut learning, this concerns the explanation, not training: the model is fixed, and we ask whether the returned CF relies on the model's response to an inconsistent record. Our two research questions (RQs) were frozen before the main experiments:
 \begin{itemize}
 \item \textbf{RQ1} (main): To what extent do counterfactual explanations exploit structural missingness-induced semantic shortcuts?
 \item \textbf{RQ2} (secondary): How effectively can knowledge-guided counterfactual generation mitigate semantic shortcuts under comparable search budgets?
@@ -132,7 +132,7 @@ The reset must change nothing for consistent records: the original encoder passe
 \subsection{Knowledge-Guided Mitigation}
 \label{sec:mitigation}
 
-To test whether codebook knowledge mitigates the shortcut, we compare three generators that share one sampler and differ only in how they use the rules (Fig.~\ref{fig:workflow}). All three run DiCE Random~\cite{mothilal2020dice} without its post-hoc sparsity step, with the same random seed per query (a function of the model seed and the person ID), sampling ranges and DiCE settings. In DiCE 0.12, DiCE Random draws one random value per mutable feature for each of 100 rows, starting from 100 copies of the query. In each sweep, it copies the random value of one more randomly chosen feature into each row (changes accumulate) and scores all 100 rows. After at least two sweeps, it stops once it holds four distinct prediction-valid rows; it returns four of them at random if it holds more, and re-scores the returned rows. The three generators therefore see the same raw candidate sequence until their stopping points differ (verified in tests), so they may process different numbers of candidates. \emph{Random matched} scores every candidate as it is; \emph{Filtering} rejects rule-breaking candidates without scoring them; \emph{SK-DiCE} repairs every candidate (Algorithm~\ref{alg:repair}) and scores, and returns, only the repaired one. Ablations apply K1 only, or K1 and K2.
+To test whether codebook knowledge mitigates the shortcut, we compare three generators that share one sampler and differ only in how they use the rules (Fig.~\ref{fig:workflow}). All three run DiCE Random~\cite{mothilal2020dice} without its post-hoc sparsity step, with the same random seed per query (a function of the model seed and the person ID), sampling ranges and DiCE settings. In DiCE 0.12, DiCE Random draws one random value per mutable feature for each of 100 rows, starting from 100 copies of the query. In each sweep, it copies into each row the random value of one randomly chosen feature (drawn with replacement, so changes accumulate) and scores all 100 rows. It stops after at least two sweeps once it holds four distinct valid rows, or when the sweeps run out (one per mutable feature, 19 here); it returns four valid rows at random if it holds more, and re-scores the returned rows. DiCE counts a row as valid if $p_f \le 0.5$; we call a CF prediction-valid only if $p_f < 0.5$. The three generators therefore see the same raw candidate sequence until their stopping points differ (verified in tests). \emph{Random matched} scores every candidate as it is; \emph{Filtering} rejects rule-breaking candidates without scoring them; \emph{SK-DiCE} repairs every candidate (Algorithm~\ref{alg:repair}) and scores, and returns, only the repaired one. Ablations apply K1 only, or K1 and K2.
 
 \begin{figure}[t]
 \centering
@@ -166,7 +166,7 @@ Root parents, immutable and ungrouped features are never changed, so a candidate
 \section{Experimental Setup}
 \label{sec:setup}
 
-\paragraph{Protocol.} This is a prospectively frozen, version-tagged protocol informed by exploratory experiments on the 2017--2018 cycle, not an independent preregistration; no exploratory outputs, models or queries were reused. The RQs, primary endpoints, thresholds, decision rules and analysis plan were tagged before any main-experiment CF was generated. Three changes were logged after the tag, all before any CF was generated: a data-loader fix, a guard for generators that never stop after the budget is spent, and dropping the planned GeCo comparison by author decision (Appendix~B). The unused 2015--2016 cycle is our most independent test.
+\paragraph{Protocol.} This is a prospectively frozen, version-tagged protocol informed by exploratory experiments on the 2017--2018 cycle, not an independent preregistration; no exploratory outputs, models or queries were reused. The RQs, primary endpoints, thresholds, decision rules and analysis plan were tagged before any main-experiment CF was generated. Three changes were logged after the tag, all before any CF was generated: a data-loader fix, a guard for generators that never stop after the budget is spent, and dropping GeCo by author decision (Appendix~B). The unused 2015--2016 cycle is the most independent test.
 
 \paragraph{Data, models and distance.} Table~\ref{tab:setup} lists the configuration. The distance between a query $x$ and a CF $x'$ is the range-normalised L1 distance over the set $M$ of mutable features, computed in the canonical feature space and independently of how the model encodes N/A:
 \begin{equation}
@@ -275,11 +275,11 @@ SK-DiCE & 1.00 & 1.00 & 1.00 & 1.00 \\
 
 \subsection{Robustness Analysis}
 
-These planned analyses used 2017--2018 only (details in Appendix~C).
+Unless otherwise stated, robustness analyses were conducted on the 2017--2018 cycle (details in Appendix~C).
 
-\emph{Secondary diagnostics.} K2-only and out-of-range primary CFs were too few for a conclusion (Appendix~A). Post-hoc sparsity changed SDR and SVC by at most 0.004 in aggregate (equivalent). DiCE Genetic with its known mutation bug fixed gave similar SDRs (1.5--5.6\%).
+\emph{Secondary diagnostics.} On both cycles, K2-only and out-of-range primary CFs were too few for a conclusion (Appendix~A), and post-hoc sparsity changed SDR and SVC by at most 0.004 in aggregate (equivalent). DiCE Genetic with its known mutation bug fixed gave similar SDRs (1.5--5.6\%).
 
-\emph{Ablation and budget.} Adding K2 and K3 together on top of K1 raised SVC by $+0.055$ to $+0.247$ (better in all cells). Full SK-DiCE and K1+K2 differed by at most $0.014$ (equivalent in all cells). DiCE Random usually stopped after about 205--215 evaluations, so the budget only mattered at 100 evaluations, where SK-DiCE and filtering were equivalent ($+0.017$ [0.001, 0.034]).
+\emph{Ablation and budget.} Adding K2 and K3 together on top of K1 raised SVC by $+0.055$ to $+0.247$ (better in all cells). Full SK-DiCE and K1+K2 differed by at most $0.014$ (equivalent in all cells). Of the tested budgets (100, 400 and 1600 evaluations), pooled coverage and SVC at 400 equalled those at 1600, as DiCE Random usually stopped after about 205--215 evaluations; at 100 evaluations, SK-DiCE and filtering were equivalent ($+0.017$ [0.001, 0.034]).
 
 \emph{Cohort sensitivity.} E2 stayed better in all cells when we excluded pregnant participants or kept diastolic readings of zero.
 
@@ -290,19 +290,20 @@ The reset in Eq.~\ref{eq:shortcut} tests whether validity depends on a violation
 \paragraph{Limitations.}
 \begin{itemize}
 \item \emph{Clinical scope and queries.} The label is measured BP, without medication or survey weights, so results describe the model and sample, not the population. Queries had to be flagged under all three encodings. Semantic validity is questionnaire consistency, not clinical feasibility or actionability.
-\item \emph{Generalisability.} We study two NHANES cycles, two tree-ensemble families and DiCE's Random and Genetic methods. GeCo~\cite{schleich2021geco} was dropped before the experiments and is not compared empirically. DiCE 0.12 has a mutation bug in its Genetic method, and the role of its KD-tree initialisation is only an association.
+\item \emph{Generalisability.} We study two NHANES cycles, two tree-ensemble families and DiCE's Random and Genetic methods. GeCo~\cite{schleich2021geco} was dropped before the experiments and is not compared empirically. DiCE 0.12 Genetic has a mutation bug; the role of its KD-tree initialisation is an association.
 \item \emph{Diagnostic and evaluation scope.} The reset is one specific intervention; it does not show that every repair would fail. The kNN result holds for the tested configurations only, including the NaN treatment. Feature-wise proximity ignores dependency structure and real-world cost, and evaluation counts are not total computational cost.
-\item \emph{Experimental scope.} The protocol was informed by exploratory results on 2017--2018. RF on 2015--2016 rests on 88 queries (65 people) per encoding, so intervals are wide. Ablation, budget and sensitivity analyses used 2017--2018 only.
+\item \emph{Experimental scope.} The protocol was informed by exploratory results on 2017--2018. RF on 2015--2016 rests on 88 queries (65 people) per encoding, so intervals are wide. Ablation, budget and cohort analyses used 2017--2018 only.
 \end{itemize}
 
 \section{Conclusion}
 
-RQ1: across the tested settings, the primary CF of DiCE Random lost its desired prediction after the applicability reset in 51.7--77.7\% (2017--2018) and 55.0--77.3\% (2015--2016) of queries with a CF; the tested kNN check missed most of them. RQ2: codebook rules in a matched search removed the shortcut; repair found a rule-consistent CF for every query (100\% coverage and SVC), while filtering missed some queries but, on queries both solved, used about a third of the evaluations and gave closer CFs. Evaluating CFs on survey data should test whether validity depends on a rule violation, not only whether one occurs.
+RQ1: across the tested settings, the primary CF of DiCE Random lost its desired prediction after the applicability reset in 51.7--77.7\% (2017--2018) and 55.0--77.3\% (2015--2016) of queries with a CF; on the primary CFs of DiCE Random and DiCE Genetic pooled per cell, the tested kNN check missed most shortcuts. RQ2: codebook rules in a matched search removed the shortcut; repair found a rule-consistent CF for every query (100\% coverage and SVC), while filtering missed some queries but used about a third of the evaluations on queries both solved. Evaluating CFs on survey data should test whether validity depends on a rule violation, not only whether one occurs.
 
 \paragraph{Data and Code Availability.} The NHANES datasets used in this study are publicly available from the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}. The source code is kept in a version-controlled repository; its location is withheld to preserve anonymity during review.
 
 % llncs 2.20 (the kit provided) has no credits environment; Springer's newer kit uses \begin{credits}.
-\subsubsection*{Acknowledgments.} The authors used generative AI tools, Claude (Anthropic) and ChatGPT (OpenAI), to assist with research planning, literature exploration, code implementation and review, and manuscript preparation; Claude was also used to run the analysis pipeline under the frozen protocol. The authors reviewed the AI-assisted outputs and take full responsibility for the research design, reported results, interpretations, and final manuscript.
+\subsubsection*{Acknowledgments.} % PROVISIONAL AI disclosure (G8 F06): pending confirmation by all authors.
+The authors used Claude (Anthropic) to assist with code implementation, experimental execution, and manuscript preparation, and ChatGPT (OpenAI) to assist with research planning, literature exploration, methodological feedback, and manuscript review. The authors reviewed the AI-assisted outputs and take full responsibility for the research design, results, interpretations, and final manuscript.
 
 \subsubsection*{Disclosure of Interests.}
 The authors have no competing interests to declare that are relevant to the content of this article.

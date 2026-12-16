@@ -28,7 +28,7 @@ Branch `revision/v2.3` (from `790d39b`), baseline manuscript v2.2 `73be415`. Leg
 | Repair (Algorithm 1) matches implementation, incl. training-range intersection and fallback | PASS | `src/sk_dice/generators.py:191–268` |
 | Budget accounting (M32) | PASS | `src/sk_dice/ledger.py` |
 | Algorithm 1 output "passes K1–K3 (not necessarily prediction-valid)" | PASS | generators.py |
-| DiCE validity p ≤ 0.5 vs harness p < 0.5 | WARNING | minor; see remaining_issues R5 |
+| DiCE validity p ≤ 0.5 vs harness p < 0.5 | PASS (v2.3.1) | stated in 3.3; `explainer_base.py` l.744 |
 | K3obs empty output cause | UNVERIFIED | not determinable without rerun (D9) |
 
 ## C. Literature
@@ -66,3 +66,19 @@ Branch `revision/v2.3` (from `790d39b`), baseline manuscript v2.2 `73be415`. Leg
 ## Overall
 
 **PASS WITH WARNINGS** for the revision. Submission blocked by R1 (public repository) and R2/R3 (declarations unconfirmed).
+
+## Phase 3 (v2.3.1) verification
+
+| Check | Result | Evidence |
+|---|---|---|
+| 1. Abstract within limit | PASS | unchanged, 243 words |
+| 2. Counted main content ≤ 11 pages | PASS | Conclusion ends p11; total 14 pages; Data Availability bottom of p11, Acknowledgments p12 |
+| 3. 3 figures, 4 tables, 3 equations, Algorithm 1 preserved | PASS | rendered PDF |
+| 4. All pages readable | PASS | pages 5–11 re-inspected; Fig. 2 text fits its box |
+| 5. No new unsupported claims | PASS | each new statement traced (matrix Phase 3 rows) |
+| 6. F01–F06 addressed | PASS | matrix Phase 3 |
+| 7. Experimental artifacts unchanged | PASS | `git diff 14fd751` touches only paper/latex/{main.tex, main.pdf, fig_workflow.tex, alt_text.md} and these reports |
+| LaTeX warnings / overfull | PASS | 0 / 0 |
+| AI disclosure confirmed | UNVERIFIED | provisional wording (F06) |
+
+Overall v2.3.1: **PASS WITH WARNINGS**; submission blockers unchanged (repository public; AI disclosure and competing interests unconfirmed).
