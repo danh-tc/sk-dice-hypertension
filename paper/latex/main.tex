@@ -88,27 +88,27 @@ How often CFs rely on structurally inapplicable values in survey data remains un
 
 \subsection{Survey Rules and Semantic Validity}
 \label{sec:rules}
-
-Each record has immutable features (age, sex, ever smoked), mutable features outside any dependency group (body mass index, sedentary minutes) and six dependency groups (Table~\ref{tab:rules}). Each group starts from a \emph{root parent} question asked of everyone and has follow-up (\emph{child}) answers. In the smoking chain, smoking status (former or current, derived from the answer on current smoking) is a child of ``ever smoked'' and the \emph{intermediate parent} of cigarettes per day. A child is \emph{active} when its own condition and those of all its ancestors hold, that is, when the question would have been asked; an inactive child holds N/A. This gives 22 canonical features. Following the codebooks of the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}, we check three rules:
+Each record contains 22 canonical features. Eighteen features belong to six dependency groups: five for physical activity and one for smoking (Table~\ref{tab:rules}). The other four features are age, sex, body mass index and sedentary minutes. Age, sex and ever smoked are immutable; the other 19 features are mutable.
+Each dependency group starts with a root question asked of everyone and contains follow-up questions. We refer to these features as parents and children. A child can also act as a parent. For example, smoking status (former or current, derived from the answer on current smoking) depends on whether a person has ever smoked and determines whether cigarettes per day is applicable.
+A child is \emph{active} if all conditions for asking its question are satisfied. Otherwise, it is inactive and should be N/A. Following the codebooks of the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}, we check three rules:
 \begin{itemize}
-\item K1 (applicability): an inactive child is N/A;
-\item K2 (completeness): an active child is not N/A;
-\item K3 (allowed values): an active child takes an allowed value (Table~\ref{tab:rules}).
+\item \textbf{K1 (Applicability):} If a question is not applicable, its answer must be N/A (e.g., no exercise but 120 minutes of exercise violates K1).
+\item \textbf{K2 (Completeness):} If a question is applicable, its answer must not be missing (e.g., exercises but duration is N/A violates K2).
+\item \textbf{K3 (Allowed values):} If a question is applicable, its answer must be within the allowed set of values (e.g., 8 exercise days per week violates K3).
 \end{itemize}
 Refused or unknown answers were excluded from the cohort, so K2 describes our record representation, not the survey itself. A record is \emph{semantically valid} if it passes K1--K3. This means consistency with the questionnaire, not clinical feasibility or actionability.
-
 \begin{table}[t]
-\caption{Dependency groups and the allowed values of each follow-up answer (rule K3).}
+\caption{Dependency groups, applicability conditions and allowed values of follow-up features.}
 \label{tab:rules}
 \centering
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{lll}
 \toprule
-Group & Root parent & Follow-up answers and allowed values \\
+Group & Root parent & Follow-up features and allowed values \\
 \midrule
-Activity ($\times$5)$^{a}$ & activity: yes/no & days: 1--7; minutes: 10--1439 \\
-Smoking & ever smoked (immutable) & status: former or current \\
- & & \quad cigarettes/day (if current): 1--95 \\
+Activity ($\times$5)$^{a}$ & activity: yes/no & If yes: days (1--7), minutes (10--1439) \\
+Smoking & ever smoked (immutable) & If ever smoked: status (former/current) \\
+ & & If current: cigarettes/day (1--95) \\
 \bottomrule
 \multicolumn{3}{l}{\footnotesize $^{a}$Vigorous work, moderate work, walking or cycling for transport,}\\
 \multicolumn{3}{l}{\footnotesize \phantom{$^{a}$}vigorous recreation, moderate recreation.}
