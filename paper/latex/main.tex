@@ -118,21 +118,29 @@ Smoking & ever smoked (immutable) & If ever smoked: status (former/current) \\
 \end{table}
 
 \subsection{Semantic Shortcut Diagnosis}
+Let $f$ be a trained classifier and $p_f(x)$ its predicted probability of high BP for a record $x$. We use this probability as a model score, not as a calibrated clinical risk. A query $x$ is a record with $p_f(x)\ge 0.5$. A CF $x'$ is \emph{prediction-valid} if $p_f(x')<0.5$.
 
-Let $f$ be a trained classifier and $p_f(x)$ its predicted probability of the high-BP class for a record $x$; we use $p_f$ only as a model score, not as a calibrated clinical risk. A query $x$ is a person with $p_f(x)\ge 0.5$, and a counterfactual $x'$ is \emph{prediction-valid} if $p_f(x')<0.5$. Let $m(x')$ be the \emph{reset} of $x'$: every inactive child is set back to N/A at once and encoded exactly as the model's encoding treats a real skipped answer; all other features are unchanged. A counterfactual $x'$ is a \emph{semantic shortcut} if all three conditions hold:
+To test whether a CF relies on a K1 violation, we reset all inactive children to N/A. Let $m(x')$ denote the resulting record. We encode these values in the same way as skipped answers in real records. All other features and the trained model remain unchanged.
+
+A CF $x'$ is a \emph{semantic shortcut} if all three conditions hold:
 \begin{equation}
 p_f(x')<0.5, \qquad x' \text{ breaks K1}, \qquad p_f\bigl(m(x')\bigr)\ge 0.5 .
 \label{eq:shortcut}
 \end{equation}
 
-A generator may return several prediction-valid CFs for a query; the \emph{primary} CF is the returned CF closest to the query (Eq.~\ref{eq:l1}). Let $Q$ be the number of queries for which a generator returns a primary CF, and $S$ the number of these queries whose primary CF is a semantic shortcut. The \emph{shortcut dependence rate} is
+A K1 violation alone is therefore not sufficient to identify a semantic shortcut.
+
+A generator may return multiple prediction-valid CFs for a query. We select the closest of these CFs as the \emph{primary CF}, using the distance in Eq.~\ref{eq:l1}. Let $Q$ be the number of queries with a primary CF, and $S$ the number whose primary CF is a semantic shortcut. The \emph{shortcut dependence rate} (SDR) is
 \begin{equation}
 \mathrm{SDR} = \frac{S}{Q} .
 \label{eq:sdr}
 \end{equation}
-SDR is conditional on a CF being found (undefined if $Q=0$, which did not occur) and is read together with coverage.
 
-The reset must change nothing for consistent records: the original encoder passes on a number held by an inactive child (as in Fig.~\ref{fig:diagnostic}), the reset encodes it as N/A, and the two coincide for records that obey the codebook. On all factual records of each cohort, the reset gave the same predictions as the original encoding for all 60 fitted models (maximum absolute difference 0). A change after the reset therefore comes from the inconsistent part of the CF as encoded by this reset; the model is never retrained, and the diagnostic says nothing about real-world causes. Checks for K2 and K3 breaks are in Appendix~A.
+SDR measures shortcut dependence only among queries with a prediction-valid CF. It is undefined if $Q=0$, which did not occur in our experiments. We therefore report SDR together with coverage.
+
+The original encoder can pass a numerical value from an inactive child to the model (Fig.~\ref{fig:diagnostic}). The reset instead encodes that value as N/A. For records that follow the survey rules, both approaches produce the same model inputs.
+
+We verified this on all factual records from both cohorts. The reset and original encoding produced identical predictions across all 60 fitted models (maximum absolute difference 0). A prediction change after the reset reflects the effect of resetting inconsistent values on the fixed model, not a real-world causal effect. Checks for K2 and K3 breaks are in Appendix~A.
 
 \subsection{Knowledge-Guided Mitigation}
 \label{sec:mitigation}
