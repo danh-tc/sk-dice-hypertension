@@ -4,13 +4,13 @@
   box/.style={draw, thick, rounded corners=2pt, align=center, inner sep=3pt},
   lane/.style={font=\scriptsize\bfseries, anchor=east, align=right}]
 % shared sampler
-\node[box, draw=oiGray, text width=2.25cm] (s) at (0,0) {\textbf{Shared sampler}\\DiCE Random draws, same seed and ranges per query};
+\node[box, draw=oiGray, text width=2.25cm] (s) at (0,0) {\textbf{Shared sampler}\\DiCE Random sweeps; same seed and ranges per query};
 % three lanes (top to bottom: Random matched, SK-DiCE, Filtering)
 \node[box, draw=oiBlue, text width=2.9cm] (r) at (3.85,1.2) {\textbf{Random matched}\\no rule check};
 \node[box, draw=oiGreen, densely dotted, very thick, text width=2.9cm] (k) at (3.85,0) {\textbf{SK-DiCE}\\repair with Algorithm~\ref{alg:repair}};
 \node[box, draw=oiOrange, dashed, text width=2.9cm] (f) at (3.85,-1.2) {\textbf{Filtering}\\check K1--K3; reject if any rule is broken};
 % model evaluation
-\node[box, draw=black, text width=2.45cm, minimum height=3.3cm] (m) at (7.5,0) {\textbf{Model evaluation}\\[2pt]each scored candidate counts toward the budget of 1600 evaluations;\\[2pt]stop after four prediction-valid candidates};
+\node[box, draw=black, text width=2.45cm, minimum height=3.3cm] (m) at (7.5,0) {\textbf{Model evaluation}\\[2pt]each scored row counts toward the cap of 1600 evaluations;\\[2pt]stop after $\ge$2 sweeps once four valid rows are held};
 % rejected sink
 \node[box, draw=oiGray, dashed, text width=3.6cm, font=\scriptsize] (x) at (3.85,-2.55) {rejected: never scored, not counted};
 % arrows
