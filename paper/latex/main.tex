@@ -71,15 +71,17 @@ Standard CF methods often violate data constraints~\cite{asael2026denial,deolive
 
 \section{Related Work}
 
-\paragraph{Constraint-aware counterfactuals.} GeCo uses logical constraints and feature groups so that dependent features change together~\cite{schleich2021geco}. Asael et al.\ mine denial constraints, show that many DiCE CFs violate them, and project CFs onto consistent records; a projected CF is kept only if the model still gives the desired class, but the share of CFs that lose validity under projection is not reported~\cite{asael2026denial}. Benchmarks check one-hot groups and value ranges and report the coverage lost when realism is required~\cite{deoliveira2021benchmark}; CARE adds coherence between features~\cite{rasouli2024care}. SAFER checks DiCE CFs against cross-feature knowledge-graph rules and rejects many as infeasible~\cite{ashrah2026safer}.
+\paragraph{Constraint-aware and knowledge-guided CFs.}
+GeCo uses logical constraints and feature groups to ensure that dependent features change together~\cite{schleich2021geco}. Asael et al.\ identify constraint violations in DiCE CFs, repair them and check whether the desired prediction remains valid. However, they do not report how often CFs lose prediction validity after repair~\cite{asael2026denial}. Existing benchmarks check data constraints and report coverage loss~\cite{deoliveira2021benchmark}, while CARE improves consistency between features~\cite{rasouli2024care}. SAFER uses knowledge-graph rules to reject infeasible CFs~\cite{ashrah2026safer}. Thieu uses clinical knowledge to guide actionable CFs for diabetes risk prediction~\cite{thieu2026diabetes}.
 
-\paragraph{Missing and structured data.} Leofante et al.\ evaluate CF methods on inputs that are missing at random and must be imputed~\cite{leofante2027incomplete}, and Kanamori et al.\ study recourse when some input values are missing~\cite{kanamori2024missing}; in both, a true value exists but is not observed. Mitra et al.\ describe structured missingness as a separate data property~\cite{mitra2023structured}.
+\paragraph{Missing and structured data.}
+Leofante et al.\cite{leofante2027incomplete} and Kanamori et al.\cite{kanamori2024missing} study CFs when existing values are missing. In contrast, Mitra et al.\ describe structured missingness as a separate data property~\cite{mitra2023structured}. In survey data, skip patterns make some answers undefined rather than unobserved.
 
-\paragraph{Plausibility and reliability.} CFs are related to adversarial examples and can leave the data manifold~\cite{pawelczyk2022adversarial}; benchmarks often measure plausibility with nearest-neighbour distances~\cite{pawelczyk2021carla}.
+\paragraph{Plausibility and reliability.}
+CFs can resemble adversarial examples and may fall outside the distribution of real data~\cite{pawelczyk2022adversarial}. Existing benchmarks use nearest-neighbour distances to assess CF plausibility~\cite{pawelczyk2021carla}.
 
-\paragraph{Clinical knowledge-guided CFs.} Thieu uses clinical knowledge about the allowed direction of change to make DiCE CFs actionable for diabetes risk, with external validation on a second survey year~\cite{thieu2026diabetes}; that work concerns states that can exist but should not be recommended.
-
-Prior work thus detects violations, prevents them during generation, re-checks the prediction after repair inside the search, or studies values that exist but are unobserved. We instead ask, for answers that skip logic leaves undefined, how often a returned CF's validity depends on violating the applicability rule, measured with a fixed-model reset.
+\paragraph{Research gap.}
+Previous studies detect, prevent or repair constraint violations in CFs. However, how often CFs rely on violations of survey applicability rules to achieve the desired prediction remains unclear. We address this gap by measuring semantic shortcut dependence under structural missingness and integrating survey rules into CF generation to prevent such shortcuts. We further evaluate the effectiveness and model evaluation costs of rule-based repair and filtering under matched search conditions.
 
 \section{Methodology}
 
