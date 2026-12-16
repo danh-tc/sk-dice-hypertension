@@ -89,12 +89,14 @@ How often CFs rely on structurally inapplicable values in survey data remains un
 \subsection{Survey Rules and Semantic Validity}
 \label{sec:rules}
 Each record contains 22 canonical features. Eighteen features belong to six dependency groups: five for physical activity and one for smoking (Table~\ref{tab:rules}). The other four features are age, sex, body mass index and sedentary minutes. Age, sex and ever smoked are immutable; the other 19 features are mutable.
+
 Each dependency group starts with a root question asked of everyone and contains follow-up questions. We refer to these features as parents and children. A child can also act as a parent. For example, smoking status (former or current, derived from the answer on current smoking) depends on whether a person has ever smoked and determines whether cigarettes per day is applicable.
+
 A child is \emph{active} if all conditions for asking its question are satisfied. Otherwise, it is inactive and should be N/A. Following the codebooks of the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}, we check three rules:
 \begin{itemize}
 \item \textbf{K1 (Applicability):} If a question is not applicable, its answer must be N/A (e.g., no exercise but 120 minutes of exercise violates K1).
 \item \textbf{K2 (Completeness):} If a question is applicable, its answer must not be missing (e.g., exercises but duration is N/A violates K2).
-\item \textbf{K3 (Allowed values):} If a question is applicable, its answer must be within the allowed set of values (e.g., 8 exercise days per week violates K3).
+\item \textbf{K3 (Allowed values):} If a question is applicable, its answer must be within the allowed set of values (Table~\ref{tab:rules}). For example, 8 exercise days per week violates K3.
 \end{itemize}
 Refused or unknown answers were excluded from the cohort, so K2 describes our record representation, not the survey itself. A record is \emph{semantically valid} if it passes K1--K3. This means consistency with the questionnaire, not clinical feasibility or actionability.
 \begin{table}[t]
