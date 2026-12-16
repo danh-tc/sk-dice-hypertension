@@ -71,17 +71,13 @@ Standard CF methods often violate data constraints~\cite{asael2026denial,deolive
 
 \section{Related Work}
 
-\paragraph{Constraint-aware and knowledge-guided CFs.}
-GeCo uses logical constraints and feature groups to ensure that dependent features change together~\cite{schleich2021geco}. Asael et al.\ identify constraint violations in DiCE CFs, repair them and check whether the desired prediction remains valid. However, they do not report how often CFs lose prediction validity after repair~\cite{asael2026denial}. Existing benchmarks check data constraints and report coverage loss~\cite{deoliveira2021benchmark}, while CARE improves consistency between features~\cite{rasouli2024care}. SAFER uses knowledge-graph rules to reject infeasible CFs~\cite{ashrah2026safer}. Thieu uses clinical knowledge to guide actionable CFs for diabetes risk prediction~\cite{thieu2026diabetes}.
+\paragraph{Constraints and prediction validity.} GeCo~\cite{schleich2021geco}, CARE~\cite{rasouli2024care} and SAFER~\cite{ashrah2026safer} improve CF consistency through logical constraints, feature dependencies and knowledge-based rules. In healthcare, Thieu~\cite{thieu2026diabetes} uses clinical knowledge to prevent undesirable intervention directions. However, a CF may achieve its desired prediction by relying on inconsistent feature values. Asael et al.~\cite{asael2026denial} show that constraint repair can reverse CF predictions, but do not quantify how often this occurs. We focus on measuring this dependence rather than only detecting violations.
 
-\paragraph{Missing and structured data.}
-Leofante et al.\cite{leofante2027incomplete} and Kanamori et al.\cite{kanamori2024missing} study CFs when existing values are missing. In contrast, Mitra et al.\ describe structured missingness as a separate data property~\cite{mitra2023structured}. In survey data, skip patterns make some answers undefined rather than unobserved.
+\paragraph{Structural missingness in survey data.} Kanamori et al.~\cite{kanamori2024missing} and Leofante et al.~\cite{leofante2027incomplete} study CFs under missing data, while Mitra et al.~\cite{mitra2023structured} discuss structured missingness. In health surveys, skip patterns make some follow-up questions not applicable~\cite{cdc2017nhanes,cdc2015nhanes}. For example, assigning exercise duration to a person who reports no exercise may change the model prediction without representing a consistent record. We use survey codebook rules to reset such values and test whether the desired prediction remains valid.
 
-\paragraph{Plausibility and reliability.}
-CFs can resemble adversarial examples and may fall outside the distribution of real data~\cite{pawelczyk2022adversarial}. Existing benchmarks use nearest-neighbour distances to assess CF plausibility~\cite{pawelczyk2021carla}.
+\paragraph{Reliability of CF evaluation.} Existing benchmarks assess constraint satisfaction, coverage and plausibility~\cite{deoliveira2021benchmark,pawelczyk2021carla}. However, these measures do not directly establish whether prediction validity depends on inapplicable values. We introduce the Shortcut Dependence Rate (SDR) to measure this dependence and evaluate whether a nearest-neighbour plausibility check detects such shortcuts.
 
-\paragraph{Research gap.}
-Detecting a rule violation does not establish whether a CF relies on that violation to achieve the desired prediction. This dependence remains insufficiently studied in survey data with structural missingness. We address this gap by introducing a reset-based diagnostic and a metric to measure semantic shortcut dependence. We also integrate survey rules into CF generation and compare rule-based repair and filtering under matched search conditions.
+\paragraph{Research gap.} The key problem is not simply that CFs violate survey rules, but that their prediction validity may depend on these violations. We investigate how common this problem is and whether rule-based repair and filtering can avoid it while maintaining CF coverage under comparable search budgets.
 
 \section{Methodology}
 
