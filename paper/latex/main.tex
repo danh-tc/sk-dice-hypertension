@@ -47,9 +47,11 @@ Counterfactual (CF) explanations show what needs to change for a model to give a
 
 \section{Introduction}
 
-Counterfactual explanations tell users what would need to change for a model to give a different prediction. DiCE (Diverse Counterfactual Explanations) is a widely used CF generator~\cite{mothilal2020dice}. In health surveys, a CF should describe a record that is consistent with the survey rules. However, this is challenging because national health surveys use \emph{skip patterns}: a follow-up question is asked only when an earlier answer makes it relevant. Unlike ordinary missing values, which exist but were not recorded, skipped answers are \emph{structurally not applicable}~\cite{mitra2023structured}. Encoding these answers as zero, a median or a missing-value code does not, by itself, prevent CF generators from producing inconsistent records.
+Counterfactual (CF) explanations show what needs to change for a model to give a different prediction. In health surveys, CFs should follow survey rules. These surveys use \emph{skip patterns}: a follow-up question is asked only when an earlier answer makes it relevant. Unlike ordinary missing answers to applicable questions, skipped answers are \emph{structurally not applicable}~\cite{mitra2023structured}. Encoding these answers as zero, a median or a missing-value code does not, by itself, ensure consistency with survey rules.
 
-Fig.~\ref{fig:diagnostic} illustrates how a CF can achieve the desired prediction through an inconsistent survey record but lose it after the skipped answer is reset to N/A.
+CF generators can produce records that violate data constraints~\cite{asael2026denial,deoliveira2021benchmark,schleich2021geco}. However, detecting a rule violation does not reveal whether the desired prediction depends on it. How often CFs rely on structurally inapplicable values in survey data remains unclear.
+
+We call a prediction-valid CF a \emph{semantic shortcut} if it violates a survey applicability rule and loses its desired prediction after all inapplicable answers are reset to not applicable (N/A). Unlike shortcut learning, our diagnostic examines the explanation rather than model training. The model and all other features remain unchanged during the reset. Fig.~\ref{fig:diagnostic} illustrates this diagnostic.
 
 \begin{figure}[t]
 \centering
@@ -66,13 +68,13 @@ Fig.~\ref{fig:diagnostic} illustrates how a CF can achieve the desired predictio
 \label{fig:diagnostic}
 \end{figure}
 
-Standard CF methods often violate data constraints~\cite{asael2026denial,deoliveira2021benchmark,schleich2021geco}. However, not every inconsistent CF relies on a rule violation to achieve the desired prediction. A semantic shortcut occurs when a CF violates a survey applicability rule and loses its desired prediction after resetting all inapplicable answers to N/A. Unlike shortcut learning, this problem concerns the explanation rather than model training. We keep the model fixed and examine whether the CF relies on inconsistent inputs. Our two research questions (RQs) were frozen before the main experiments:
+We investigate this problem using DiCE (Diverse Counterfactual Explanations)~\cite{mothilal2020dice} for high blood pressure prediction on two independent cycles of the National Health and Nutrition Examination Survey (NHANES). Our two research questions (RQs) were frozen before the main experiments:
 \begin{itemize}
 \item \textbf{RQ1} (main): How common are semantic shortcuts in counterfactual explanations generated from survey data with structural missingness?
 \item \textbf{RQ2} (secondary): How effectively can survey rules reduce semantic shortcuts in counterfactual generation under comparable search budgets?
 \end{itemize}
 
-\paragraph{Contributions.} Our contributions are fourfold: (1) We define semantic shortcuts and introduce a reset-based diagnostic that keeps the model fixed. (2) We quantify their prevalence across models, N/A encodings and independent NHANES cycles. (3) We evaluate whether a nearest-neighbour plausibility check detects these shortcuts. (4) We compare rule-based repair (SK-DiCE) and filtering under matched search conditions to assess their effectiveness and model evaluation costs.
+\paragraph{Contributions.} Our contributions are fourfold: (1) We define semantic shortcuts and introduce a reset-based diagnostic and the Shortcut Dependence Rate (SDR). (2) We quantify shortcut dependence across classifiers, N/A encodings and independent survey cycles. (3) We evaluate whether a nearest-neighbour plausibility check detects semantic shortcuts. (4) We compare rule-based repair (SK-DiCE) and filtering under matched search conditions to assess their effectiveness and model evaluation costs.
 
 \section{Related Work}
 
