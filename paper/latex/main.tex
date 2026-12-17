@@ -77,12 +77,16 @@ We investigate this problem using DiCE (Diverse Counterfactual Explanations)~\ci
 \paragraph{Contributions.} Our contributions are fourfold: (1) We define semantic shortcuts and introduce a reset-based diagnostic and the Shortcut Dependence Rate (SDR). (2) We quantify shortcut dependence across classifiers, N/A encodings and independent survey cycles. (3) We evaluate whether a nearest-neighbour plausibility check detects semantic shortcuts. (4) We compare rule-based repair (SK-DiCE) and filtering under matched search conditions to assess their effectiveness and model evaluation costs.
 
 \section{Related Work}
+
 \paragraph{Constraints and prediction validity.}
 CFs should achieve the desired prediction without violating data constraints. GeCo~\cite{schleich2021geco} uses logical constraints to guide CF generation, CARE~\cite{rasouli2024care} considers feature dependencies, and SAFER~\cite{ashrah2026safer} uses knowledge-based rules to validate generated CFs. In healthcare, Thieu~\cite{thieu2026diabetes} uses clinical knowledge to guide the direction of feature changes. Asael et~al.~\cite{asael2026denial} illustrate that repairing inconsistent CFs can cause them to lose their desired prediction, but do not report how often this occurs. This suggests that prediction validity may depend on rule violations.
+
 \paragraph{Structural missingness in survey data.}
 Kanamori et~al.~\cite{kanamori2024missing} and Leofante et~al.~\cite{leofante2027incomplete} study CFs when existing feature values are missing. In contrast, structural missingness can arise when a feature is not applicable to a particular record, as in survey skip patterns~\cite{mitra2023structured}. In health surveys, earlier answers determine whether some follow-up questions apply~\cite{cdc2015nhanes,cdc2017nhanes}. Assigning values to inapplicable questions creates an inconsistent record. We use survey codebook rules to reset these values and test whether the desired prediction remains valid.
+
 \paragraph{Reliability of CF evaluation.}
 Existing benchmarks assess constraint satisfaction, coverage and plausibility~\cite{deoliveira2021benchmark,pawelczyk2021carla}. Detecting a violation shows that a CF is inconsistent, but not whether its prediction would change without that violation. We introduce the Shortcut Dependence Rate (SDR) to quantify this dependence and test whether a nearest-neighbour plausibility check can detect semantic shortcuts.
+
 \paragraph{Research gap.}
 How often CFs rely on structurally inapplicable values in survey data remains unclear. We quantify this dependence across classifiers, N/A encodings and independent survey cycles. We also evaluate whether rule-based repair (SK-DiCE) and filtering can avoid semantic shortcuts while maintaining CF coverage under comparable search budgets.
 
