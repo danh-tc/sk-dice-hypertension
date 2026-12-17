@@ -45,5 +45,5 @@ v2.25 (`llncs.cls`, `splncs04.bst`, same files as used for the AMI paper in `ldt
 ## Open items for the authors
 
 - Acknowledgments text is still marked PROVISIONAL (G8 F06) in `main.tex`.
-- Track: KEIS is the closest fit (knowledge-guided, explainable AI). The LDTG paper also targets KEIS; check that
-  two submissions from the same authors to the same workshop are acceptable.
+- Track: KEIS is the closest fit (knowledge-guided, explainable AI). The LDTG paper (`ldtg-hypertension`) was
+  withdrawn from AMI (decided 2026-12-17), so this is the authors' only AMI 2027 submission.
