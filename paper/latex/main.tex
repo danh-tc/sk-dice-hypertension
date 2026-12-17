@@ -161,13 +161,17 @@ For records that follow the survey rules, the reset and original encoding produc
 \subsection{Knowledge-Guided Mitigation}
 \label{sec:mitigation}
 
-To test whether codebook knowledge mitigates the shortcut, we compare three generators that share one sampler and differ only in how they use the rules (Fig.~\ref{fig:workflow}). All three run DiCE Random~\cite{mothilal2020dice} without its post-hoc sparsity step, with the same random seed per query (a function of the model seed and the person ID), sampling ranges and DiCE settings. In DiCE 0.12, DiCE Random draws one random value per mutable feature for each of 100 rows, starting from 100 copies of the query. In each sweep, it copies into each row the random value of one randomly chosen feature (drawn with replacement, so changes accumulate) and scores all 100 rows. It stops after at least two sweeps once it holds four distinct valid rows, or when the sweeps run out (one per mutable feature, 19 here); it returns four valid rows at random if it holds more, and re-scores the returned rows. DiCE counts a row as valid if $p_f \le 0.5$; we call a CF prediction-valid only if $p_f < 0.5$. The three generators therefore see the same raw candidate sequence until their stopping points differ (verified in tests). \emph{Random matched} scores every candidate as it is; \emph{Filtering} rejects rule-breaking candidates without scoring them; \emph{SK-DiCE} repairs every candidate (Algorithm~\ref{alg:repair}) and scores, and returns, only the repaired one. Ablations apply K1 only, or K1 and K2.
+To test whether survey knowledge reduces semantic shortcuts, we compare three generators that share the same sampler and model (Fig.~\ref{fig:workflow}). \emph{Random matched} scores candidates unchanged; \emph{Filtering} rejects candidates that break the survey rules without scoring them; \emph{SK-DiCE} repairs candidates before scoring and returns only repaired states (Algorithm~\ref{alg:repair}).
+
+All three use DiCE Random~\cite{mothilal2020dice} with identical sampling ranges, settings and a per-query random seed derived from the model seed and person ID. We disable post-hoc sparsity, which reduces feature changes after generation. DiCE Random 0.12 starts with 100 copies of the query and samples one value per mutable feature for each row. Each sweep updates one randomly selected feature per row using its sampled value and sends all 100 rows for scoring. Features are selected with replacement, so changes accumulate.
+
+The search stops after at least two sweeps once four distinct valid rows are held, or after all 19 sweeps (one per mutable feature). If more than four valid rows are held, four are selected at random. Returned rows are scored again. DiCE uses $p_f \le 0.5$ internally, whereas our study requires $p_f < 0.5$. Tests verified that the three generators receive the same raw candidate sequence until their stopping points differ. To assess the contribution of each rule, we compare full SK-DiCE (K1--K3) with two variants: K1 only and K1+K2.
 
 \begin{figure}[t]
 \centering
 \input{fig_workflow.tex}
-\Description{Flow diagram. On the left, a ``Shared sampler'' box (DiCE Random sweeps, same seed and ranges per query) feeds three lanes. Top lane, ``Random matched'' (solid line): no rule check, goes straight to model evaluation. Middle lane, ``SK-DiCE'' (dotted line): repair with Algorithm 1, then model evaluation. Bottom lane, ``Filtering'' (dashed line): check rules K1-K3; valid candidates go to model evaluation, invalid candidates go down to a box ``rejected: never scored, not counted''. On the right, a ``Model evaluation'' box: each scored row counts toward the cap of 1600 evaluations; stop after at least two sweeps once four valid rows are held, or when the sweeps run out (DiCE counts p <= 0.5 as valid; the study requires p < 0.5).}
-\caption{Matched generation workflow. The three generators share one DiCE Random sampler and one model; they differ only in how rule-breaking candidates are handled before scoring. Line styles (solid, dotted, dashed) distinguish the lanes without colour.}
+\Description{Flow diagram. On the left, a ``Shared sampler'' box (DiCE Random sweeps, same seed and ranges per query) feeds three lanes. Top lane, ``Random matched'' (solid line): no rule check, goes straight to model evaluation. Middle lane, ``SK-DiCE'' (dotted line): repair inconsistent follow-up values, then model evaluation. Bottom lane, ``Filtering'' (dashed line): check K1-K3; rule-consistent candidates go to model evaluation, rule-breaking candidates go down to a box ``Rejected: 0 model evaluations''. On the right, a ``Model evaluation'' box: each scored row equals one evaluation, with a maximum of 1600 per query.}
+\caption{Matched generation workflow. The three generators share the same sampler and model but differ in how they handle candidates before scoring. Filtering rejects rule-breaking candidates, while SK-DiCE repairs them. Line styles distinguish the three paths without colour.}
 \label{fig:workflow}
 \end{figure}
 
@@ -175,7 +179,7 @@ To test whether codebook knowledge mitigates the shortcut, we compare three gene
 \caption{Rule-based candidate repair used by SK-DiCE}
 \label{alg:repair}
 \footnotesize
-\textbf{Input:} a raw candidate $\tilde{x}$ from the shared sampler; rules K1--K3 (Table~\ref{tab:rules}); the training range of each feature; a per-query store of repaired candidates.\\
+\textbf{Input:} a raw candidate $\tilde{x}$ from the shared sampler; rules K1--K3 (Table~\ref{tab:rules}); the minimum and maximum training values of each feature; a per-query store of repaired candidates.\\
 \textbf{Output:} a candidate that passes K1--K3 (not necessarily prediction-valid).
 \begin{enumerate}
 \setlength{\itemsep}{0pt}
@@ -183,14 +187,14 @@ To test whether codebook knowledge mitigates the shortcut, we compare three gene
 \item Copy $\tilde{x}$. \textbf{For each} follow-up feature, in dependency order (days, then minutes of each activity group; smoking status; cigarettes per day), \textbf{do}:
 \begin{enumerate}
 \setlength{\itemsep}{0pt}
-\item Read its activity from its parent: activity yes/no (days, minutes); ``ever smoked'' (smoking status); \emph{repaired} status current and ever smoked (cigarettes per day).
+\item Determine whether the feature is applicable using its parent conditions: activity = Yes for days and minutes; lifetime smoking = Yes for smoking status; lifetime smoking = Yes and repaired smoking status = Current for cigarettes per day.
 \item If it is inactive, set it to N/A. \hfill (K1)
 \item Else, if it is N/A or not an allowed value, replace it: smoking status by former or current with equal probability; any other feature by an integer drawn uniformly from its allowed values within its training range (from all allowed values if none lie there). \hfill (K2, K3)
 \item Else keep its value.
 \end{enumerate}
 \item Store and return the repaired candidate.
 \end{enumerate}
-Root parents, immutable and ungrouped features are never changed, so a candidate passing K1--K3 is returned unchanged. Draws use a random stream separate from the sampler's.
+The repair does not change root parents, immutable or ungrouped features. A candidate that already passes K1--K3 is returned unchanged. Draws use a random stream separate from the sampler's.
 \end{algorithm}
 
 \section{Experimental Setup}
