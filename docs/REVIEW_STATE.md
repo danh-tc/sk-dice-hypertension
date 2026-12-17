@@ -21,7 +21,7 @@ Active branch: claude/project-thread-r6z44p
 Active pull request: https://github.com/danh-tc/sk-dice-hypertension/pull/1
 
 Latest reviewed commit:
-8e76ab5e07f47a1393517edb85d36b54b26cd6d9
+8fa57b99f9f3f5f3454a56c9c3eb685fe76925ef
 
 Main manuscript:
 paper/latex/main.tex
@@ -66,8 +66,10 @@ RQ2 (secondary): How effectively can survey rules reduce semantic shortcuts in c
 - Introduction: FROZEN.
 - Final Introduction prose word count: 307 words, independently verified.
 - Introduction and Figure 1 frozen at commit `8e76ab5e07f47a1393517edb85d36b54b26cd6d9`.
-- Related Work: NEXT.
-- Methodology: Pending AMI review.
+- Related Work: FROZEN.
+- Final Related Work prose word count: 261 words, independently verified.
+- Related Work frozen at commit `8fa57b99f9f3f5f3454a56c9c3eb685fe76925ef`.
+- Methodology: NEXT.
 - Experimental Setup: Pending AMI review.
 - Results: Pending AMI review.
 - Discussion and Limitations: Pending AMI review.
@@ -89,7 +91,7 @@ Retrieve the latest repository state.
 
 Confirm the current branch and commit.
 
-Begin the independent review of Section 2 — Related Work.
+Begin the independent review of Section 3 — Methodology, starting with Section 3.1.
 
 Follow the RESEARCH PAPER REVIEW GUIDELINE.
 
