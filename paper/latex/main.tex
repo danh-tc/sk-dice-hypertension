@@ -61,6 +61,7 @@ Fig.~\ref{fig:diagnostic} illustrates how a CF can achieve the desired predictio
 \draw[arr] (cf) -- node[above]{reset} (m);
 \node[below=0.2cm of cf, text width=10.5cm, align=center] {The CF is prediction-valid but breaks rule K1 ($\blacktriangleleft$; Sect.~\ref{sec:rules}); after the reset the same model returns the original class, so the CF is a semantic shortcut (Eq.~\ref{eq:shortcut}).};
 \end{tikzpicture}
+\Description{Three boxes connected left to right by arrows labelled ``search'' and ``reset''. Left, ``Query x'': vigorous recreation No, minutes N/A, model score 0.71, high blood pressure. Middle, ``DiCE CF x''' (blue border): vigorous recreation No, minutes 120 (highlighted in vermilion with a triangle marker, because a skipped question now has a value), score 0.42, not high. Right, ``Reset m(x')'': vigorous recreation No, minutes N/A again, score 0.66, high blood pressure. A note says the CF breaks rule K1 and the model returns to the original class after the reset, so the CF is a semantic shortcut. The values are illustrative and do not come from a real participant.}
 \caption{The semantic-shortcut diagnostic. An illustrative example, not a real participant; the model scores are hypothetical. $x$: query; $x'$: counterfactual; $m(x')$: $x'$ with every skipped answer reset to N/A. Features not shown may differ between $x$ and $x'$ but are held fixed in the reset.}
 \label{fig:diagnostic}
 \end{figure}
@@ -79,7 +80,7 @@ Standard CF methods often violate data constraints~\cite{asael2026denial,deolive
 CFs should achieve the desired prediction without violating data constraints. GeCo~\cite{schleich2021geco} and CARE~\cite{rasouli2024care} address this issue through logical constraints and feature dependencies, while SAFER~\cite{ashrah2026safer} uses knowledge-based rules to validate CFs. In healthcare, Thieu~\cite{thieu2026diabetes} uses clinical knowledge to guide the direction of feature changes. Asael et~al.~\cite{asael2026denial} show that repairing inconsistent CFs can reverse their predictions, but do not quantify how often this occurs. Such reversals suggest that prediction validity may depend on rule violations.
 
 \paragraph{Structural missingness in survey data.}
-Kanamori et~al.~\cite{kanamori2024missing} and Leofante et~al.~\cite{leofante2027incomplete} study CFs when existing feature values are missing. However, missingness can also arise from the structure of the data, as discussed by Mitra et~al.~\cite{mitra2023structured}. In health surveys, skip patterns make some follow-up questions not applicable~\cite{cdc2017nhanes,cdc2015nhanes}. Assigning values to these questions creates an inconsistent record. We use survey codebook rules to reset inapplicable values and test whether the desired prediction remains valid.
+Kanamori et~al.~\cite{kanamori2024missing} and Leofante et~al.~\cite{leofante2027incomplete} study CFs when existing feature values are missing. However, missingness can also arise from the structure of the data, as discussed by Mitra et~al.~\cite{mitra2023structured}. In health surveys, skip patterns make some follow-up questions not applicable~\cite{cdc2015nhanes,cdc2017nhanes}. Assigning values to these questions creates an inconsistent record. We use survey codebook rules to reset inapplicable values and test whether the desired prediction remains valid.
 
 \paragraph{Reliability of CF evaluation.}
 Existing benchmarks assess constraint satisfaction, coverage and plausibility~\cite{deoliveira2021benchmark,pawelczyk2021carla}. Detecting a violation shows that a CF is inconsistent, but not whether its prediction would change without that violation. We introduce the Shortcut Dependence Rate (SDR) to quantify this dependence and test whether a nearest-neighbour plausibility check can detect semantic shortcuts.
@@ -103,7 +104,7 @@ A child is \emph{active} if all conditions for asking its question are satisfied
 \end{itemize}
 Refused or unknown answers were excluded from the cohort, so K2 describes our record representation, not the survey itself. A record is \emph{semantically valid} if it passes K1--K3. This means consistency with the questionnaire, not clinical feasibility or actionability.
 \begin{table}[t]
-\caption{Dependency groups, applicability conditions and allowed values of follow-up features.}
+\caption{Dependency groups, applicability conditions and allowed values of follow-up features}
 \label{tab:rules}
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -153,6 +154,7 @@ To test whether codebook knowledge mitigates the shortcut, we compare three gene
 \begin{figure}[t]
 \centering
 \input{fig_workflow.tex}
+\Description{Flow diagram. On the left, a ``Shared sampler'' box (DiCE Random sweeps, same seed and ranges per query) feeds three lanes. Top lane, ``Random matched'' (solid line): no rule check, goes straight to model evaluation. Middle lane, ``SK-DiCE'' (dotted line): repair with Algorithm 1, then model evaluation. Bottom lane, ``Filtering'' (dashed line): check rules K1-K3; valid candidates go to model evaluation, invalid candidates go down to a box ``rejected: never scored, not counted''. On the right, a ``Model evaluation'' box: each scored row counts toward the cap of 1600 evaluations; stop after at least two sweeps once four valid rows are held, or when the sweeps run out (DiCE counts p <= 0.5 as valid; the study requires p < 0.5).}
 \caption{Matched generation workflow. The three generators share one DiCE Random sampler and one model; they differ only in how rule-breaking candidates are handled before scoring. Line styles (solid, dotted, dashed) distinguish the lanes without colour.}
 \label{fig:workflow}
 \end{figure}
@@ -248,6 +250,7 @@ Model & Encoding & 2017--2018 & $n$ & 2015--2016 & $n$ \\
 \begin{figure}[t]
 \centering
 \resizebox{0.85\textwidth}{!}{\input{fig_forest.tex}}
+\Description{Forest plot with one row per classifier-encoding cell (RF and XGB, each with zero, median and NaN encoding). The horizontal axis is the shortcut dependence rate of DiCE Random from 0 to 1. Each row has two intervals: 2017-2018 (filled circle, solid line) and 2015-2016 (open square, dashed line). A vertical gray dashed line marks the threshold 0.10. All twelve estimates lie between about 0.52 and 0.78, and every simultaneous 99.17 percent interval lies well to the right of the threshold (lowest lower bound about 0.46).}
 \caption{Cross-cycle replication of E1. Points are estimates and bars are simultaneous 99.17\% intervals for the SDR of DiCE Random in each classifier--encoding cell. The dashed line is the predefined practical-relevance threshold of 0.10.}
 \label{fig:forest}
 \end{figure}
@@ -318,7 +321,7 @@ RQ1: across the tested settings, the primary CF of DiCE Random lost its desired 
 \paragraph{Data and Code Availability.} The NHANES datasets used in this study are publicly available from the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}. The source code is kept in a version-controlled repository; its location is withheld to preserve anonymity during review.
 
 \begin{credits}
-\subsubsection{Acknowledgments.} % PROVISIONAL AI disclosure (G8 F06): pending confirmation by all authors.
+\subsubsection{\ackname} % PROVISIONAL AI disclosure (G8 F06): pending confirmation by all authors.
 The authors used Claude (Anthropic) to assist with code implementation, experimental execution, and manuscript preparation, and ChatGPT (OpenAI) to assist with research planning, literature exploration, methodological feedback, and manuscript review. The authors reviewed the AI-assisted outputs and take full responsibility for the research design, results, interpretations, and final manuscript.
 
 \subsubsection{\discintname}

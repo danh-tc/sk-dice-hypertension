@@ -24,20 +24,20 @@ proceedings. Previous target: RAIDS 2027 short paper (LNICST). The scientific pr
 ## Springer LNCS/CCIS compliance (`paper/latex/`)
 
 Sources: Springer's Instructions for Authors (PDF, repo root on the template branch) and the LNCS kit
-v2.25 (`llncs.cls`, `splncs04.bst`, same files as used for the AMI paper in `ldtg-hypertension`).
+v2.25 (2026-09-03), checked byte-for-byte against the official LaTeX2e Proceedings Template ZIP on 2026-12-17.
 
 | Item | Rule | Status |
 |---|---|---|
 | Class | Official `llncs.cls` v2.25, `[runningheads]`, no changes to margins or spacing | done (was v2.20) |
 | Fonts | Times, as in samplepaper v2.25: `newtxtext` + `newtxmath`, T1 encoding | done (was Latin Modern) |
-| Bibliography | `splncs04`, numbered citations in square brackets, DOIs where available | done |
+| Bibliography | `splncs04` (shipped in the kit; the Instructions also name MathPhySci), numbered citations in square brackets in numerical order, DOIs where available | done |
 | Headings | First two levels numbered | done |
-| Tables | Editable LaTeX, caption above | done |
+| Tables | Editable LaTeX, caption above; a caption that is not a full sentence has no period | done |
 | Figures | Caption below; vector; lettering ≥ 6 pt; legible in black and white | done (line styles + Okabe–Ito) |
 | Colour | None in text, tables or equations | done |
 | Abstract | 150–250 words, no footnotes | done (236 words) |
 | Back matter | `credits` environment: Acknowledgments (AI use) and `\discintname` | done (was `\subsubsection*`) |
-| Alt text | One description per figure | `paper/latex/alt_text.md` |
+| Alt text | One description per figure, via `\Description` in each figure (template v2.25 writes `DescriptionTexts.txt`) | done; source text in `paper/latex/alt_text.md` |
 | Length | 12–15 pages including references and appendices | 13 pages |
 | Anonymity | Anonymous author block; PDF metadata empty (`hyperref` options); no repository link | done; check with `pdfinfo` |
 | Camera-ready (if accepted) | LaTeX sources, `.bib`/`.bbl`, figures, PDF, author names, ORCIDs, licence to publish; authorship fixed after hand-over | later |
@@ -47,3 +47,5 @@ v2.25 (`llncs.cls`, `splncs04.bst`, same files as used for the AMI paper in `ldt
 - Acknowledgments text is still marked PROVISIONAL (G8 F06) in `main.tex`.
 - Track: KEIS is the closest fit (knowledge-guided, explainable AI). The LDTG paper (`ldtg-hypertension`) was
   withdrawn from AMI (decided 2026-12-17), so this is the authors' only AMI 2027 submission.
+- `algorithm` is a float defined with the `float` package. The Instructions ask LaTeX users to avoid
+  self-defined environments; typesetters may convert it. Kept, because changing it would change the layout.
