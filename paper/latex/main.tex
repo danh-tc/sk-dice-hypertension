@@ -94,33 +94,45 @@ How often CFs rely on structurally inapplicable values in survey data remains un
 
 \subsection{Survey Rules and Semantic Validity}
 \label{sec:rules}
-Each record contains 22 canonical features. Eighteen features belong to six dependency groups: five for physical activity and one for smoking (Table~\ref{tab:rules}). The other four features are age, sex, body mass index and sedentary minutes. Age, sex and ever smoked are immutable; the other 19 features are mutable.
+Each record contains 22 features in a common representation before model-specific encoding. Eighteen features belong to six dependency groups: five for physical activity and one for smoking (Table~\ref{tab:rules}). The other four features are age, sex, body mass index and sedentary minutes. Age, sex and lifetime smoking history are fixed during CF generation; the other 19 features can be changed.
 
-Each dependency group starts with a root question asked of everyone and contains follow-up questions. We refer to these features as parents and children. A child can also act as a parent. For example, smoking status (former or current, derived from the answer on current smoking) depends on whether a person has ever smoked and determines whether cigarettes per day is applicable.
+Each dependency group contains a parent feature that determines whether other features, called children, are applicable. A child can also act as a parent of another feature. For example, smoking status (former or current) is applicable if a person has smoked at least 100 cigarettes in their lifetime. Cigarettes per day is applicable if this condition is met and the smoking status is current.
 
-A child is \emph{active} if all conditions for asking its question are satisfied. Otherwise, it is inactive and should be N/A. Following the codebooks of the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}, we check three rules:
+A child is \emph{active} if all its applicability conditions are satisfied. Otherwise, it is inactive and should be N/A. Based on the codebooks of the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}, we define three rules for our record representation:
 \begin{itemize}
-\item \textbf{K1 (Applicability):} If a question is not applicable, its answer must be N/A (e.g., no exercise but 120 minutes of exercise violates K1).
-\item \textbf{K2 (Completeness):} If a question is applicable, its answer must not be missing (e.g., exercises but duration is N/A violates K2).
-\item \textbf{K3 (Allowed values):} If a question is applicable, its answer must be within the allowed set of values (Table~\ref{tab:rules}). For example, 8 exercise days per week violates K3.
+\item \textbf{K1 (Applicability):} If a question is not applicable, its answer must be N/A. For example, reporting 120 minutes for an activity that a person does not perform violates K1.
+\item \textbf{K2 (Completeness):} If a question is applicable, its answer must not be missing. For example, reporting an activity but leaving its duration as N/A violates K2.
+\item \textbf{K3 (Allowed values):} If a question is applicable, its answer must be within the allowed set of values (Table~\ref{tab:rules}). For example, reporting eight days of an activity per week violates K3.
 \end{itemize}
-Refused or unknown answers were excluded from the cohort, so K2 describes our record representation, not the survey itself. A record is \emph{semantically valid} if it passes K1--K3. This means consistency with the questionnaire, not clinical feasibility or actionability.
+Records with missing answers to applicable questions, including refused or unknown answers, were excluded from the cohort. K2 therefore describes our record representation, not a requirement of the survey itself. A record is \emph{semantically valid} if it passes K1--K3 and satisfies the domain constraints on root parents and ungrouped features. The search configuration ensures these additional domain constraints are satisfied. This means consistency with the questionnaire rules used in this study, not clinical feasibility or actionability.
 \begin{table}[t]
-\caption{Dependency groups, applicability conditions and allowed values of follow-up features}
+\caption{Survey dependency groups and allowed values when follow-up features are applicable}
 \label{tab:rules}
 \centering
 \setlength{\tabcolsep}{4pt}
-\begin{tabular}{lll}
+\begin{tabular}{@{}lp{3.3cm}p{2.1cm}l@{}}
 \toprule
-Group & Root parent & Follow-up features and allowed values \\
+Group & Applicability condition & \shortstack[l]{Follow-up\\feature} & Allowed values \\
 \midrule
-Activity ($\times$5)$^{a}$ & activity: yes/no & If yes: days (1--7), minutes (10--1439) \\
-Smoking & ever smoked (immutable) & If ever smoked: status (former/current) \\
- & & If current: cigarettes/day (1--95) \\
+Activity ($\times$5)$^{a}$ & Activity = Yes & Days/week & 1--7 \\
+ & & Minutes/day & 10--1439 \\
+\midrule
+Smoking & \raggedright Lifetime smoking = Yes$^{b}$ & Smoking status & Former, current \\
+ & \raggedright Lifetime smoking = Yes and status = Current & Cigarettes/day & 1--95$^{c}$ \\
 \bottomrule
-\multicolumn{3}{l}{\footnotesize $^{a}$Vigorous work, moderate work, walking or cycling for transport,}\\
-\multicolumn{3}{l}{\footnotesize \phantom{$^{a}$}vigorous recreation, moderate recreation.}
 \end{tabular}
+
+\smallskip
+\begin{minipage}{\linewidth}
+\footnotesize
+$^{a}$Vigorous work, moderate work, walking or cycling for transport, vigorous recreation, and moderate recreation.
+
+$^{b}$At least 100 cigarettes smoked in one's lifetime; fixed during CF generation.
+
+$^{c}$Code 1 represents one cigarette or less; code 95 represents 95 or more. The average is calculated over smoking days in the past 30 days.
+
+All numerical values are integers. Inapplicable follow-up features must be N/A.
+\end{minipage}
 \end{table}
 
 \subsection{Semantic Shortcut Diagnosis}
