@@ -138,7 +138,7 @@ All numerical values are integers. Inapplicable follow-up features must be N/A.
 \subsection{Semantic Shortcut Diagnosis}
 Let $f$ be a trained classifier and $p_f(x)$ its predicted probability of high BP for a record $x$. We use this probability as a model score, not as a calibrated clinical risk. A query $x$ is a record with $p_f(x)\ge 0.5$. A CF $x'$ is \emph{prediction-valid} if $p_f(x')<0.5$.
 
-To test whether a CF relies on a K1 violation, we reset all inactive children to N/A. Let $m(x')$ denote the resulting record. We encode these values in the same way as skipped answers in real records. All other features and the trained model remain unchanged.
+To test whether the desired prediction depends on a K1 violation, we reset all inactive children to N/A. Let $m(x')$ denote the resulting record. We encode the reset values in the same way as skipped answers in real records, keeping all other features and the trained model unchanged.
 
 A CF $x'$ is a \emph{semantic shortcut} if all three conditions hold:
 \begin{equation}
@@ -148,17 +148,15 @@ p_f(x')<0.5, \qquad x' \text{ breaks K1}, \qquad p_f\bigl(m(x')\bigr)\ge 0.5 .
 
 A K1 violation alone is therefore not sufficient to identify a semantic shortcut.
 
-A generator may return multiple prediction-valid CFs for a query. We select the closest of these CFs as the \emph{primary CF}, using the distance in Eq.~\ref{eq:l1}. Let $Q$ be the number of queries with a primary CF, and $S$ the number whose primary CF is a semantic shortcut. The \emph{shortcut dependence rate} (SDR) is
+For each query, we select the returned prediction-valid CF closest to the query as the \emph{primary CF}, using the distance in Eq.~\ref{eq:l1}. Let $Q$ be the number of queries with a primary CF, and $S$ the number whose primary CF is a semantic shortcut. The \emph{shortcut dependence rate} (SDR) is
 \begin{equation}
 \mathrm{SDR} = \frac{S}{Q} .
 \label{eq:sdr}
 \end{equation}
 
-SDR measures shortcut dependence only among queries with a prediction-valid CF. It is undefined if $Q=0$, which did not occur in our experiments. We therefore report SDR together with coverage.
+SDR measures shortcut dependence among queries with a prediction-valid CF. It is undefined if $Q=0$, which did not occur in our experiments. We report SDR together with coverage, the proportion of queries with a prediction-valid CF.
 
-The original encoder can pass a numerical value from an inactive child to the model (Fig.~\ref{fig:diagnostic}). The reset instead encodes that value as N/A. For records that follow the survey rules, both approaches produce the same model inputs.
-
-We verified this on all factual records from both cohorts. The reset and original encoding produced identical predictions across all 60 fitted models (maximum absolute difference 0). A prediction change after the reset reflects the effect of resetting inconsistent values on the fixed model, not a real-world causal effect. Checks for K2 and K3 breaks are in Appendix~A.
+For records that follow the survey rules, the reset and original encoding produce identical model inputs. We verified this on all factual records from both cohorts: predictions were identical across all 60 fitted models (maximum absolute difference 0). Thus, a prediction change after the reset reflects the effect of resetting inconsistent values on the fixed model, not a real-world causal effect. Checks for K2 and K3 violations are reported in Appendix~A.
 
 \subsection{Knowledge-Guided Mitigation}
 \label{sec:mitigation}
