@@ -1,10 +1,13 @@
-% When Counterfactuals Rely on Structural Missingness -- RAIDS 2027 short paper (LNICST, llncs)
+% When Counterfactuals Rely on Structural Missingness -- AMI 2027 full paper, KEIS workshop (Springer CCIS,
+% LNCS single-column template, llncs v2.25; 12--15 pages including references and appendices).
+% Retargeted from RAIDS 2027 (LNICST): format only, wording unchanged.
 % Submission version v2.3 (G8 Phase 2, for final author review). Revision of v2.2 (73be415) following the
 % Phase 1 audit (790d39b) and author decisions D1--D9; no change to methods, protocol, data or results. Anonymized.
 \documentclass[runningheads]{llncs}
 \usepackage[T1]{fontenc}
-\usepackage{lmodern}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath} % load before newtxmath
+\usepackage{newtxtext}
+\usepackage[varvw]{newtxmath} % Times Roman, as in Springer's samplepaper.tex (v2.25); provides AMS symbols
 \usepackage{booktabs}
 \usepackage{array}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
@@ -25,7 +28,7 @@
 \floatstyle{plain}
 \usepackage{url}
 \renewcommand\UrlFont{\rmfamily}
-\usepackage[hidelinks]{hyperref}
+\usepackage[hidelinks,pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}]{hyperref}
 
 
 \begin{document}
@@ -314,12 +317,13 @@ RQ1: across the tested settings, the primary CF of DiCE Random lost its desired 
 
 \paragraph{Data and Code Availability.} The NHANES datasets used in this study are publicly available from the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}. The source code is kept in a version-controlled repository; its location is withheld to preserve anonymity during review.
 
-% llncs 2.20 (the kit provided) has no credits environment; Springer's newer kit uses \begin{credits}.
-\subsubsection*{Acknowledgments.} % PROVISIONAL AI disclosure (G8 F06): pending confirmation by all authors.
+\begin{credits}
+\subsubsection{Acknowledgments.} % PROVISIONAL AI disclosure (G8 F06): pending confirmation by all authors.
 The authors used Claude (Anthropic) to assist with code implementation, experimental execution, and manuscript preparation, and ChatGPT (OpenAI) to assist with research planning, literature exploration, methodological feedback, and manuscript review. The authors reviewed the AI-assisted outputs and take full responsibility for the research design, results, interpretations, and final manuscript.
 
-\subsubsection*{Disclosure of Interests.}
+\subsubsection{\discintname}
 The authors have no competing interests to declare that are relevant to the content of this article.
+\end{credits}
 
 \appendix
 \section*{Appendix}
