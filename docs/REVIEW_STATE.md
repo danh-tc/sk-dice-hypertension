@@ -21,7 +21,7 @@ Active branch: claude/project-thread-r6z44p
 Active pull request: https://github.com/danh-tc/sk-dice-hypertension/pull/1
 
 Latest reviewed commit:
-76459225f63179166491567f7d088bb57a7baa4a
+8e76ab5e07f47a1393517edb85d36b54b26cd6d9
 
 Main manuscript:
 paper/latex/main.tex
@@ -63,8 +63,10 @@ RQ2 (secondary): How effectively can survey rules reduce semantic shortcuts in c
 - Title: FROZEN.
 - Abstract and Keywords: FROZEN.
 - Final abstract word count: 244 words, independently verified.
-- Introduction: NEXT.
-- Related Work: Pending AMI review.
+- Introduction: FROZEN.
+- Final Introduction prose word count: 307 words, independently verified.
+- Introduction and Figure 1 frozen at commit `8e76ab5e07f47a1393517edb85d36b54b26cd6d9`.
+- Related Work: NEXT.
 - Methodology: Pending AMI review.
 - Experimental Setup: Pending AMI review.
 - Results: Pending AMI review.
@@ -87,7 +89,7 @@ Retrieve the latest repository state.
 
 Confirm the current branch and commit.
 
-Begin the independent review of Section 1 — Introduction.
+Begin the independent review of Section 2 — Related Work.
 
 Follow the RESEARCH PAPER REVIEW GUIDELINE.
 

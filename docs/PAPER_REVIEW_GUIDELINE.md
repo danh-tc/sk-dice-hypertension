@@ -365,6 +365,21 @@ Check whether:
 
 Do not simplify pseudocode by removing essential implementation details.
 
+### First-Time Reader Visual Readability
+
+Figures, tables, captions, in-figure notes and algorithms should communicate their main message without requiring readers to understand terminology introduced only in later sections.
+
+- Prefer direct explanations over unnecessary references to rules, equations or sections.
+- Introduce or explain unfamiliar abbreviations and symbols when needed.
+- Retain cross-references when required for scientific precision or reproducibility.
+- Present scientific findings before technical details when appropriate.
+- Avoid unnecessary repetition between figures, captions and manuscript text.
+- Use clear academic English at approximately B2 level.
+- Preserve all scientific definitions, numerical values and experimental conditions.
+- Keep accessibility descriptions consistent with the actual visual content.
+
+A figure should help readers understand the paper, not require readers to understand the paper before reading the figure.
+
 ## 6. LITERATURE AND CITATION REVIEW
 
 Verify literature claims against the cited papers when source access is available.
