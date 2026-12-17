@@ -21,7 +21,7 @@ Active branch: claude/project-thread-r6z44p
 Active pull request: https://github.com/danh-tc/sk-dice-hypertension/pull/1
 
 Latest reviewed commit:
-8fa57b99f9f3f5f3454a56c9c3eb685fe76925ef
+46045a496faed61a9e7322529e2bafa7919558b6
 
 Main manuscript:
 paper/latex/main.tex
@@ -69,8 +69,13 @@ RQ2 (secondary): How effectively can survey rules reduce semantic shortcuts in c
 - Related Work: FROZEN.
 - Final Related Work prose word count: 261 words, independently verified.
 - Related Work frozen at commit `8fa57b99f9f3f5f3454a56c9c3eb685fe76925ef`.
-- Methodology: NEXT.
-- Experimental Setup: Pending AMI review.
+- Methodology: FROZEN at source level.
+- Section 3.1 — Survey Rules and Semantic Validity: FROZEN at commit 5264d4f17079289d52d622a984ecb2658597b150.
+- Section 3.2 — Semantic Shortcut Diagnosis: FROZEN at commit ac518fc489484195ef829dcb2991528912e3152c.
+- Section 3.3 — Knowledge-Guided Mitigation: FROZEN at commit 46045a496faed61a9e7322529e2bafa7919558b6.
+- Three-generator matched-stream test source independently verified in tests/test_sk_dice.py::test_same_raw_stream_as_matched_baselines, lines 66–76.
+- New test execution: NOT RUN because dice-ml is unavailable in the implementation environment.
+- Experimental Setup: NEXT.
 - Results: Pending AMI review.
 - Discussion and Limitations: Pending AMI review.
 - Conclusion: Pending AMI review.
@@ -81,7 +86,7 @@ The official template and source-level formatting have already been reviewed.
 
 Final PDF rendering, metadata, compilation logs and complete submission compliance still require verification.
 
-The manuscript is reported to contain 13 pages.
+The manuscript is reported to contain 14 pages, with zero compilation errors, zero warnings and zero overfull boxes. Figure 2 label overlap and the previously reported whitespace near Table 2 have been resolved according to the implementation report. Independent final PDF rendering and metadata verification remain pending.
 
 Preserve the existing orivec document class option. It has already been approved.
 
@@ -91,8 +96,18 @@ Retrieve the latest repository state.
 
 Confirm the current branch and commit.
 
-Begin the independent review of Section 3 — Methodology, starting with Section 3.1.
+Begin the independent review of Section 4 — Experimental Setup.
 
 Follow the RESEARCH PAPER REVIEW GUIDELINE.
 
-Do not modify frozen sections or proceed to implementation without author approval.
+Preserve all frozen manuscript content.
+
+Review one component at a time and explain tables, figures and experimental settings before proposing wording changes.
+
+Render mathematical expressions directly in the review and explain their variables.
+
+Maintain English B2 readability, scientific accuracy and the preferred 13–14-page manuscript length.
+
+Deferred checks: Table 1 accessibility description, final rendered PDF and metadata audit, and runtime verification of the matched-stream test in an environment containing the pinned dependencies.
+
+Do not proceed to implementation without author approval.
