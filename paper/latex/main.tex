@@ -240,7 +240,7 @@ For paired differences, we classify results as \emph{equivalent} if the entire c
 \section{Results}
 
 \begin{table}[t]
-\caption{Primary endpoints at 1600 evaluations (estimate and simultaneous 99.17\% interval). Coverage is 100\% for DiCE Random, Random matched and SK-DiCE in every cell, so $n$ is the number of queries.}
+\caption{Primary endpoint results under a budget of 1600 evaluations per query. Values are estimates and Bonferroni-adjusted 99.17\% confidence intervals per cell. Coverage is 100\% for DiCE Random, Random matched and SK-DiCE in every cell; $n$ denotes the number of queries}
 \label{tab:primary}
 \centering
 \setlength{\tabcolsep}{4pt}
@@ -273,20 +273,20 @@ Model & Encoding & 2017--2018 & $n$ & 2015--2016 & $n$ \\
 \centering
 \resizebox{0.85\textwidth}{!}{\input{fig_forest.tex}}
 \Description{Forest plot with one row per classifier-encoding cell (RF and XGB, each with zero, median and NaN encoding). The horizontal axis is the shortcut dependence rate of DiCE Random from 0 to 1. Each row has two intervals: 2017-2018 (filled circle, solid line) and 2015-2016 (open square, dashed line). A vertical gray dashed line marks the threshold 0.10. All twelve estimates lie between about 0.52 and 0.78, and every simultaneous 99.17 percent interval lies well to the right of the threshold (lowest lower bound about 0.46).}
-\caption{Cross-cycle replication of E1. Points are estimates and bars are simultaneous 99.17\% intervals for the SDR of DiCE Random in each classifier--encoding cell. The dashed line is the predefined practical-relevance threshold of 0.10.}
+\caption{Replication of semantic shortcut dependence across the two NHANES cycles. Points show SDR estimates for DiCE Random, with Bonferroni-adjusted 99.17\% confidence intervals per cell. The vertical dashed line marks the predefined threshold of 0.10}
 \label{fig:forest}
 \end{figure}
 
 \subsection{RQ1: Semantic Shortcuts}
 \label{sec:rq1}
 
-\paragraph{Most primary CFs of DiCE Random are shortcuts, on both cycles.} In every cell, the estimated SDR of DiCE Random was above 0.5. The simultaneous lower bounds range from 0.457 to 0.707 on 2017--2018 and from 0.459 to 0.660 on 2015--2016 (Table~\ref{tab:primary}, E1), far above 0.10 (Fig.~\ref{fig:forest}). The frozen decision is Strong on 2017--2018, and the result is Replicated on 2015--2016. The shortcut appeared under all three tested encodings (zero: 54--69\% on 2017--2018). On 2017--2018, NaN encoding gave higher rates than zero for both models (paired difference $+0.084$ [0.007, 0.159] for RF and $+0.067$ [0.011, 0.122] for XGB).
+\paragraph{Semantic shortcuts were common across both cycles.} More than half of the primary CFs returned by DiCE Random were shortcuts in every cell (Table~\ref{tab:primary}, E1). The lower bounds of the Bonferroni-adjusted intervals were 0.457--0.707 on 2017--2018 and 0.459--0.660 on 2015--2016, well above the 0.10 threshold (Fig.~\ref{fig:forest}). The result was Strong on both cycles and therefore Replicated. Zero encoding did not prevent shortcuts: SDR was 54--69\% on 2017--2018. On this cycle, NaN encoding gave higher SDR than zero for both classifiers (paired differences with 95\% intervals: RF $+0.084$ [0.007, 0.159]; XGB $+0.067$ [0.011, 0.122]).
 
-\paragraph{DiCE Genetic has a much lower SDR, but the cause is unclear.} The SDR of DiCE Genetic was 1.5--4.0\% on 2017--2018 and 4.3--18.8\% on 2015--2016, on fewer queries, because its coverage was 0.75--0.91 (Table~\ref{tab:coverage}). The methods differ in initialisation, number of evaluations and output selection, so this is an association, not an effect of the search strategy.
+\paragraph{DiCE Genetic had lower SDR but also lower coverage.} Its SDR was 1.5--4.0\% on 2017--2018 and 4.3--18.8\% on 2015--2016, with coverage of 0.75--0.91 (Table~\ref{tab:coverage}). The generators differ in initialisation, evaluation counts and output selection. We cannot attribute the lower SDR to the search strategy alone.
 
-\paragraph{Closer semantically valid alternatives were often available.} At the candidate level on 2017--2018, among all candidates evaluated by DiCE Random whose only rule break was a K1 break and that reached the desired class, 85--91\% lost it after the reset. Among queries whose DiCE Random primary CF was a shortcut, the candidates already evaluated within the budget included a prediction-valid, semantically valid candidate strictly closer to the query (Eq.~\ref{eq:l1}) in 55--77\% of cases on 2017--2018 and 60--85\% on 2015--2016. Such candidates need not be among the four returned CFs, which DiCE Random samples at random from the valid rows it holds (Sect.~\ref{sec:mitigation}); we did not test why they were not returned. Median switched-on values in shortcut primary CFs (2017--2018) were 2--4 days, 121--221 minutes or 11--15 cigarettes per day.
+\paragraph{Many shortcuts were avoidable.} On 2017--2018, 85--91\% of evaluated candidates of DiCE Random that reached the desired class and violated only K1 lost the desired prediction after the reset. Among queries where DiCE Random returned a shortcut as the primary CF, it had already evaluated a prediction-valid, semantically valid candidate strictly closer to the query (Eq.~\ref{eq:l1}) in 55--77\% of cases on 2017--2018 and 60--85\% on 2015--2016. Such candidates need not be among the four returned CFs selected at random (Sect.~\ref{sec:mitigation}); we did not test why they were not returned. On 2017--2018, median values assigned to inactive children in shortcut primary CFs were 2--4 days, 121--221 minutes or 11--15 cigarettes per day.
 
-\paragraph{The tested kNN check misses most shortcuts.} On the primary CFs of DiCE Random and DiCE Genetic, pooled within each cell, the kNN distance ranks shortcut CFs as less typical across thresholds (AUROC 0.63--0.94 on 2017--2018; 0.60--0.95 on 2015--2016), but at the frozen threshold (95th percentile of real test rows) it flags only 0--19\% and 0--12\% of them; every cell was labelled ``does not detect'' (Appendix~C). Codebook rules find every rule violation, but only the reset shows which violations the prediction depends on.
+\paragraph{The tested kNN check missed most shortcuts.} We pooled primary CFs from DiCE Random and DiCE Genetic within each cell. The kNN distance generally ranked shortcuts as less typical (AUROC 0.63--0.94 on 2017--2018 and 0.60--0.95 on 2015--2016). However, at the predefined 95th percentile threshold of real test rows, it flagged only 0--19\% and 0--12\% of shortcuts, respectively. Every cell was labelled ``does not detect'' (Appendix~C). Survey rules identify violations, whereas the reset tests whether the prediction depends on them.
 
 \subsection{RQ2: Knowledge-Guided Mitigation}
 
