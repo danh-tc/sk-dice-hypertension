@@ -318,7 +318,7 @@ SK-DiCE & 1.00 & 1.00 & 1.00 & 1.00 \\
 
 \subsection{Robustness Analysis}
 
-\emph{Secondary diagnostics.} K2-only primary CFs numbered fewer than 30 in all identifiable cells except for DiCE Genetic with XGBoost on 2017--2018 (42 under median encoding and 55 under NaN encoding). Out-of-range primary CFs were rare on both cycles (Appendix~A). DiCE Random with and without post-hoc sparsity differed in aggregate SDR and SVC by at most 0.004 on both cycles (equivalent; Appendix~C). Fixing the mutation bug in DiCE Genetic gave similar SDRs (1.5--5.6\%) on 2017--2018.
+\emph{Secondary diagnostics.} K2-only primary CFs numbered fewer than 30 in all identifiable cells except for DiCE Genetic with XGBoost on 2017--2018 (42 under median encoding and 55 under NaN encoding). Out-of-range primary CFs were rare on both cycles (Appendix~A). DiCE Random with and without post-hoc sparsity differed in aggregate SDR and SVC by at most 0.004 on both cycles (equivalent; Appendix~C).
 
 \emph{K1 alone was not enough.} On 2017--2018, adding K2 and K3 increased SVC by 0.055--0.247 (better in all six cells). Adding K3 to K1+K2 improved SVC by at most 0.014 (equivalent in all cells). All three variants retained 100\% coverage.
 
@@ -333,7 +333,7 @@ The main finding is that prediction-valid CFs can depend on inconsistent survey 
 \paragraph{Limitations.}
 \begin{itemize}
 \item \emph{Clinical scope.} We used measured BP without medication data or survey weights. Results describe the tested models and samples, not the population. Semantic validity means questionnaire consistency, not clinical feasibility or actionability. Queries were restricted to those predicted high BP under all three encodings.
-\item \emph{Generalisability.} We evaluated two NHANES cycles, two tree-ensemble classifier families and DiCE-based generators. Other constrained generators, such as GeCo~\cite{schleich2021geco}, were not evaluated. DiCE 0.12 Genetic has a mutation bug; the lower SDR cannot be attributed to KD-tree initialisation alone.
+\item \emph{Generalisability.} We evaluated two NHANES cycles, two tree-ensemble classifier families and DiCE-based generators. Other constrained generators, such as GeCo~\cite{schleich2021geco}, were not evaluated.
 \item \emph{Diagnostic and evaluation scope.} A CF that fails the reset could still be prediction-valid after a different repair. The kNN finding applies only to the tested settings, including NaN handling. Feature-wise distance does not capture dependencies or real-world costs, and model evaluation counts do not measure total computational cost.
 \end{itemize}
 
