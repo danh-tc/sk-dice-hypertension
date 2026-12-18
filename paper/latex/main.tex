@@ -335,7 +335,6 @@ The main finding is that prediction-valid CFs can depend on inconsistent survey 
 \item \emph{Clinical scope.} We used measured BP without medication data or survey weights. Results describe the tested models and samples, not the population. Semantic validity means questionnaire consistency, not clinical feasibility or actionability. Queries were restricted to those predicted high BP under all three encodings.
 \item \emph{Generalisability.} We evaluated two NHANES cycles, two tree-ensemble classifier families and DiCE-based generators. Other constrained generators, such as GeCo~\cite{schleich2021geco}, were not evaluated. DiCE 0.12 Genetic has a mutation bug; the lower SDR cannot be attributed to KD-tree initialisation alone.
 \item \emph{Diagnostic and evaluation scope.} A CF that fails the reset could still be prediction-valid after a different repair. The kNN finding applies only to the tested settings, including NaN handling. Feature-wise distance does not capture dependencies or real-world costs, and model evaluation counts do not measure total computational cost.
-\item \emph{Experimental scope.} Exploratory results from 2017--2018 informed the experimental design. RF on 2015--2016 used 88 queries from 65 people per encoding, resulting in wide intervals. Ablation, budget and cohort analyses used 2017--2018 only.
 \end{itemize}
 
 \section{Conclusion}
