@@ -328,14 +328,14 @@ SK-DiCE & 1.00 & 1.00 & 1.00 & 1.00 \\
 
 \section{Discussion and Limitations}
 
-The reset in Eq.~\ref{eq:shortcut} tests whether validity depends on a violation, relative to one intervention; the tested kNN check did not replace it. Shortcut dependence arises from the interaction of survey semantics, N/A encoding, classifier and search. Filtering and repair both prevented the defined violations; repair did not consistently outperform filtering. Dependency-aware preprocessing that resets inapplicable answers before every model evaluation would also prevent the K1 shortcut as defined, but consistent model inputs do not make the returned explanation consistent; we did not benchmark it.
+The main finding is that prediction-valid CFs can depend on inconsistent survey answers, rather than merely contain them. The reset (Eq.~\ref{eq:shortcut}) detects this dependence for one specific intervention, while the tested kNN check missed most shortcuts. Shortcut dependence was observed across classifiers and N/A encodings. Both repair and filtering prevented the defined violations, but repair did not consistently outperform filtering. Resetting inapplicable answers before every model evaluation would also prevent the defined K1 shortcut, but would not ensure that the returned CF itself follows survey rules. We did not evaluate this alternative.
 
 \paragraph{Limitations.}
 \begin{itemize}
-\item \emph{Clinical scope and queries.} The label is measured BP, without medication or survey weights, so results describe the model and sample, not the population. Queries had to be flagged under all three encodings. Semantic validity is questionnaire consistency, not clinical feasibility or actionability.
-\item \emph{Generalisability.} We study two NHANES cycles, two tree-ensemble families and DiCE's Random and Genetic methods. GeCo~\cite{schleich2021geco} was dropped before the experiments and is not compared empirically. DiCE 0.12 Genetic has a mutation bug; the role of its KD-tree initialisation is an association.
-\item \emph{Diagnostic and evaluation scope.} The reset is one specific intervention; it does not show that every repair would fail. The kNN result holds for the tested configurations only, including the NaN treatment. Feature-wise proximity ignores dependency structure and real-world cost, and evaluation counts are not total computational cost.
-\item \emph{Experimental scope.} The protocol was informed by exploratory results on 2017--2018. RF on 2015--2016 rests on 88 queries (65 people) per encoding, so intervals are wide. Ablation, budget and cohort analyses used 2017--2018 only.
+\item \emph{Clinical scope.} We used measured BP without medication data or survey weights. Results describe the tested models and samples, not the population. Semantic validity means questionnaire consistency, not clinical feasibility or actionability. Queries were restricted to those predicted high BP under all three encodings.
+\item \emph{Generalisability.} We evaluated two NHANES cycles, two tree-ensemble classifier families and DiCE-based generators. Other constrained generators, such as GeCo~\cite{schleich2021geco}, were not evaluated. DiCE 0.12 Genetic has a mutation bug; the lower SDR cannot be attributed to KD-tree initialisation alone.
+\item \emph{Diagnostic and evaluation scope.} A CF that fails the reset could still be prediction-valid after a different repair. The kNN finding applies only to the tested settings, including NaN handling. Feature-wise distance does not capture dependencies or real-world costs, and model evaluation counts do not measure total computational cost.
+\item \emph{Experimental scope.} Exploratory results from 2017--2018 informed the experimental design. RF on 2015--2016 used 88 queries from 65 people per encoding, resulting in wide intervals. Ablation, budget and cohort analyses used 2017--2018 only.
 \end{itemize}
 
 \section{Conclusion}
