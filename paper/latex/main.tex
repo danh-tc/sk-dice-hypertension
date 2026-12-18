@@ -340,9 +340,13 @@ The main finding is that prediction-valid CFs can depend on inconsistent survey 
 
 \section{Conclusion}
 
-RQ1: across the tested settings, the primary CF of DiCE Random lost its desired prediction after the applicability reset in 51.7--77.7\% (2017--2018) and 55.0--77.3\% (2015--2016) of queries with a CF; on the primary CFs of DiCE Random and DiCE Genetic pooled per cell, the tested kNN check missed most shortcuts. RQ2: codebook rules in a matched search removed the shortcut; repair found a rule-consistent CF for every query (100\% coverage and SVC), while filtering missed some queries but used about a third of the evaluations on queries both solved. Evaluating CFs on survey data should test whether validity depends on a rule violation, not only whether one occurs.
+Semantic shortcuts were common across the tested settings (RQ1). DiCE Random had SDRs of 51.7--77.7\% on 2017--2018 and 55.0--77.3\% on 2015--2016. The tested kNN check missed most shortcuts among primary CFs from DiCE Random and DiCE Genetic pooled within each cell.
 
-\paragraph{Data and Code Availability.} The NHANES datasets used in this study are publicly available from the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}. The source code is kept in a version-controlled repository; its location is withheld to preserve anonymity during review.
+Survey rules prevented the defined shortcuts (RQ2). Under matched search conditions, SK-DiCE found a semantically valid primary CF for every tested query (100\% coverage and SVC). Filtering missed some queries but used about one-third as many model evaluations on queries solved by both methods. The coverage advantage of repair over filtering did not replicate.
+
+CF evaluation on survey data should test whether predictions depend on rule violations, not merely detect them.
+
+\paragraph{Data and Code Availability.} The NHANES datasets used in this study are publicly available from the Centers for Disease Control and Prevention (CDC)~\cite{cdc2015nhanes,cdc2017nhanes}. The source code will be made publicly available upon completion of ongoing related research.
 
 \begin{credits}
 \subsubsection{\ackname} % PROVISIONAL AI disclosure (G8 F06): pending confirmation by all authors.
