@@ -318,13 +318,13 @@ SK-DiCE & 1.00 & 1.00 & 1.00 & 1.00 \\
 
 \subsection{Robustness Analysis}
 
-Unless otherwise stated, robustness analyses were conducted on the 2017--2018 cycle (details in Appendix~C).
+\emph{Secondary diagnostics.} K2-only primary CFs numbered fewer than 30 in all identifiable cells except for DiCE Genetic with XGBoost on 2017--2018 (42 under median encoding and 55 under NaN encoding). Out-of-range primary CFs were rare on both cycles (Appendix~A). DiCE Random with and without post-hoc sparsity differed in aggregate SDR and SVC by at most 0.004 on both cycles (equivalent; Appendix~C). Fixing the mutation bug in DiCE Genetic gave similar SDRs (1.5--5.6\%) on 2017--2018.
 
-\emph{Secondary diagnostics.} On both cycles, K2-only and out-of-range primary CFs were too few for a conclusion (Appendix~A), and post-hoc sparsity changed SDR and SVC by at most 0.004 in aggregate (equivalent). DiCE Genetic with its known mutation bug fixed gave similar SDRs (1.5--5.6\%).
+\emph{K1 alone was not enough.} On 2017--2018, adding K2 and K3 increased SVC by 0.055--0.247 (better in all six cells). Adding K3 to K1+K2 improved SVC by at most 0.014 (equivalent in all cells). All three variants retained 100\% coverage.
 
-\emph{Ablation and budget.} Adding K2 and K3 together on top of K1 raised SVC by $+0.055$ to $+0.247$ (better in all cells). Full SK-DiCE and K1+K2 differed by at most $0.014$ (equivalent in all cells). Of the tested budgets (100, 400 and 1600 evaluations), pooled coverage and SVC at 400 equalled those at 1600, as DiCE Random usually stopped after about 205--215 evaluations; at 100 evaluations, SK-DiCE and filtering were equivalent ($+0.017$ [0.001, 0.034]).
+\emph{Larger budgets did not always improve results.} On 2017--2018, pooled coverage and SVC for Random matched, Filtering and SK-DiCE were identical at 400 and 1600 evaluations. Random matched and SK-DiCE averaged approximately 205--215 model evaluations per query across the six cells. At 100 evaluations, SK-DiCE and Filtering were equivalent in SVC ($+0.017$ [0.001, 0.034]).
 
-\emph{Cohort sensitivity.} E2 stayed better in all cells when we excluded pregnant participants or kept diastolic readings of zero.
+\emph{E2 was robust to cohort changes.} On 2017--2018, excluding pregnant participants or retaining zero diastolic readings kept E2 better in all six cells (Appendix~C).
 
 \section{Discussion and Limitations}
 
