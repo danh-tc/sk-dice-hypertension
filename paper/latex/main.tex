@@ -41,7 +41,7 @@
 \maketitle
 
 \begin{abstract}
-Counterfactual (CF) explanations show what needs to change for a model to give a different prediction. Health surveys skip some questions based on earlier answers. Yet a CF may achieve the desired prediction by assigning values to these inapplicable questions. Detecting such violations does not reveal whether the prediction depends on them. We call a CF a \emph{semantic shortcut} if it violates an applicability rule and loses its desired prediction after all inapplicable answers are reset to not applicable (N/A), with the model and other features unchanged. The shortcut dependence rate (SDR) measures the proportion of queries with a prediction-valid CF whose closest prediction-valid returned CF is a shortcut. We evaluate DiCE for high blood pressure prediction using the National Health and Nutrition Examination Survey (NHANES) 2017--2018, random forest, XGBoost and three N/A encodings under a frozen protocol. DiCE Random showed SDRs of 51.7--77.7\%, with similar results on independent 2015--2016 data (55.0--77.3\%). A nearest-neighbour check detected at most 19.2\% of shortcuts among the closest prediction-valid CFs from DiCE Random and Genetic. Shortcuts were often avoidable: for 55--85\% of shortcut queries across settings, DiCE Random had evaluated a closer candidate that followed survey rules and achieved the desired prediction. Under matched search budgets, rule-based repair eliminated shortcuts and found rule-consistent, prediction-valid CFs for every query. Filtering eliminated shortcuts with fewer model evaluations on queries both methods solved, but missed some queries. CF evaluation should test whether predictions depend on rule violations, not merely detect them.
+Counterfactual (CF) explanations show what needs to change for a model to give a different prediction. Health surveys skip some questions based on earlier answers. Yet a CF may achieve the desired prediction by assigning values to these inapplicable questions. Detecting such violations does not reveal whether the prediction depends on them. We call a CF a \emph{semantic shortcut} if it violates an applicability rule and loses its desired prediction after all inapplicable answers are reset to not applicable (N/A), with the model and other features unchanged. The shortcut dependence rate (SDR) measures the proportion of queries with a prediction-valid CF whose closest prediction-valid returned CF is a shortcut. We evaluate DiCE for high blood pressure prediction using the National Health and Nutrition Examination Survey (NHANES) 2017--2018, random forest, XGBoost and three N/A encodings. DiCE Random showed SDRs of 51.7--77.7\%, with similar results on independent 2015--2016 data (55.0--77.3\%). A nearest-neighbour check detected at most 19.2\% of shortcuts among the closest prediction-valid CFs from DiCE Random and Genetic. Shortcuts were often avoidable: for 55--85\% of shortcut queries across settings, DiCE Random had evaluated a closer candidate that followed survey rules and achieved the desired prediction. Under matched search budgets, rule-based repair eliminated shortcuts and found rule-consistent, prediction-valid CFs for every query. Filtering eliminated shortcuts with fewer model evaluations on queries both methods solved, but missed some queries. CF evaluation should test whether predictions depend on rule violations, not merely detect them.
 \keywords{Counterfactual explanations \and Structural missingness \and Skip patterns \and Explainable AI \and Health survey data.}
 \end{abstract}
 
@@ -68,7 +68,7 @@ We call a prediction-valid CF a \emph{semantic shortcut} if it violates a survey
 \label{fig:diagnostic}
 \end{figure}
 
-We investigate this problem using DiCE (Diverse Counterfactual Explanations)~\cite{mothilal2020dice} for high blood pressure prediction on two independent cycles of the National Health and Nutrition Examination Survey (NHANES). Our two research questions (RQs) were frozen before the main experiments:
+We investigate this problem using DiCE (Diverse Counterfactual Explanations)~\cite{mothilal2020dice} for high blood pressure prediction on two independent cycles of the National Health and Nutrition Examination Survey (NHANES). We address two research questions (RQs):
 \begin{itemize}
 \item \textbf{RQ1} (main): How common are semantic shortcuts in counterfactual explanations generated from survey data with structural missingness?
 \item \textbf{RQ2} (secondary): How effectively can survey rules reduce semantic shortcuts in counterfactual generation under comparable search budgets?
@@ -255,7 +255,7 @@ Model & Encoding & 2017--2018 & $n$ & 2015--2016 & $n$ \\
 \multirow{3}{*}{XGB} & zero & 0.540 [0.479, 0.597] & 509 & 0.565 [0.478, 0.654] & 260 \\
  & median & 0.517 [0.457, 0.575] & 509 & 0.550 [0.459, 0.638] & 260 \\
  & NaN & 0.607 [0.548, 0.667] & 509 & 0.592 [0.506, 0.667] & 260 \\
-\multicolumn{2}{l}{Frozen decision} & Strong (6/6) & & Strong (6/6) & \\
+\multicolumn{2}{l}{RQ1 decision} & Strong (6/6) & & Strong (6/6) & \\
 \midrule
 \multicolumn{6}{l}{\emph{E2: SVC, SK-DiCE $-$ Random matched}} \\
 \multirow{3}{*}{RF} & zero & 0.785 [0.712, 0.854] & 251 & 0.773 [0.647, 0.873] & 88 \\
@@ -264,7 +264,7 @@ Model & Encoding & 2017--2018 & $n$ & 2015--2016 & $n$ \\
 \multirow{3}{*}{XGB} & zero & 0.617 [0.553, 0.676] & 509 & 0.642 [0.559, 0.726] & 260 \\
  & median & 0.629 [0.571, 0.685] & 509 & 0.627 [0.539, 0.714] & 260 \\
  & NaN & 0.668 [0.607, 0.718] & 509 & 0.654 [0.573, 0.729] & 260 \\
-\multicolumn{2}{l}{Band} & better (6/6) & & better (6/6) & \\
+\multicolumn{2}{l}{SVC comparison} & better (6/6) & & better (6/6) & \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -284,7 +284,7 @@ Model & Encoding & 2017--2018 & $n$ & 2015--2016 & $n$ \\
 
 \paragraph{DiCE Genetic had lower SDR but also lower coverage.} Its SDR was 1.5--4.0\% on 2017--2018 and 4.3--18.8\% on 2015--2016, with coverage of 0.75--0.91 (Table~\ref{tab:coverage}). The generators differ in initialisation, evaluation counts and output selection. We cannot attribute the lower SDR to the search strategy alone.
 
-\paragraph{Many shortcuts were avoidable.} On 2017--2018, 85--91\% of evaluated candidates of DiCE Random that reached the desired class and violated only K1 lost the desired prediction after the reset. Among queries where DiCE Random returned a shortcut as the primary CF, it had already evaluated a prediction-valid, semantically valid candidate strictly closer to the query (Eq.~\ref{eq:l1}) in 55--77\% of cases on 2017--2018 and 60--85\% on 2015--2016. Such candidates need not be among the four returned CFs selected at random (Sect.~\ref{sec:mitigation}); we did not test why they were not returned. On 2017--2018, median values assigned to inactive children in shortcut primary CFs were 2--4 days, 121--221 minutes or 11--15 cigarettes per day.
+\paragraph{Many shortcuts were avoidable.} On 2017--2018, 85--91\% of evaluated candidates of DiCE Random that reached the desired class and violated only K1 lost the desired prediction after the reset. Among queries where DiCE Random returned a shortcut as the primary CF, it had already evaluated a prediction-valid, semantically valid candidate strictly closer to the query (Eq.~\ref{eq:l1}) in 55--77\% of cases on 2017--2018 and 60--85\% on 2015--2016. Such candidates need not be among the four returned CFs selected at random (Sect.~\ref{sec:mitigation}); we did not test why they were not returned.
 
 \paragraph{The tested kNN check missed most shortcuts.} We pooled primary CFs from DiCE Random and DiCE Genetic within each cell. The kNN distance generally ranked shortcuts as less typical (AUROC 0.63--0.94 on 2017--2018 and 0.60--0.95 on 2015--2016). However, at the predefined 95th percentile threshold of real test rows, it flagged only 0--19\% and 0--12\% of shortcuts, respectively. Every cell was labelled ``does not detect'' (Appendix~C). Survey rules identify violations, whereas the reset tests whether the prediction depends on them.
 
@@ -314,11 +314,11 @@ SK-DiCE & 1.00 & 1.00 & 1.00 & 1.00 \\
 
 \paragraph{The coverage advantage over filtering did not replicate.} Since both methods returned only semantically valid primary CFs, their SVC difference equals their coverage difference. On pooled queries (95\% intervals), SK-DiCE gained 0.057 [0.042, 0.073] on 2017--2018 (five cells better, one equivalent) and 0.035 [0.022, 0.052] on 2015--2016 (one equivalent, five inconclusive). The latter estimate was below the 0.05 threshold, but its interval extended above it. Thus, neither a practically relevant gain nor equivalence was established on 2015--2016.
 
-\paragraph{Filtering required fewer evaluations and found closer CFs.} Among queries solved by both methods, SK-DiCE used 146 [144, 148] more model evaluations per query on both cycles (3.3 and 3.4 times as many, respectively). Filtering avoids scoring rejected candidates. SK-DiCE also had higher mean $L_1$ distance (SK-DiCE minus filtering: 0.244 [0.212, 0.276] on 2017--2018 and 0.273 [0.225, 0.323] on 2015--2016). Uniform sampling of activated answers during repair may partly explain this gap (median vigorous-work minutes among evaluated candidates: 235 versus 150 on 2017--2018), but this explanation was not tested.
+\paragraph{Filtering required fewer evaluations and found closer CFs.} Among queries solved by both methods, SK-DiCE used 146 [144, 148] more model evaluations per query on both cycles (3.3 and 3.4 times as many, respectively). Filtering avoids scoring rejected candidates. SK-DiCE also had higher mean $L_1$ distance (SK-DiCE minus filtering: 0.244 [0.212, 0.276] on 2017--2018 and 0.273 [0.225, 0.323] on 2015--2016).
 
 \subsection{Robustness Analysis}
 
-\emph{Secondary diagnostics.} K2-only primary CFs numbered fewer than 30 in all identifiable cells except for DiCE Genetic with XGBoost on 2017--2018 (42 under median encoding and 55 under NaN encoding). Out-of-range primary CFs were rare on both cycles (Appendix~A). DiCE Random with and without post-hoc sparsity differed in aggregate SDR and SVC by at most 0.004 on both cycles (equivalent; Appendix~C).
+\emph{Secondary diagnostics.} K2 and K3 violations were generally rare, with exceptions for K2-only violations in DiCE Genetic (Appendix~A). DiCE Random with and without post-hoc sparsity differed in aggregate SDR and SVC by at most 0.004 on both cycles (equivalent; Appendix~C).
 
 \emph{K1 alone was not enough.} On 2017--2018, adding K2 and K3 increased SVC by 0.055--0.247 (better in all six cells). Adding K3 to K1+K2 improved SVC by at most 0.014 (equivalent in all cells). All three variants retained 100\% coverage.
 
