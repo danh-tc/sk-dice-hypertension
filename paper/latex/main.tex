@@ -32,6 +32,7 @@
 
 
 \begin{document}
+\raggedbottom
 
 \title{When Counterfactuals Rely on Structural Missingness: Semantic Shortcuts in Health Survey Data}
 \titlerunning{Semantic Shortcuts in Health Survey Data}
@@ -53,7 +54,7 @@ CF generators can produce records that violate data constraints~\cite{asael2026d
 
 We call a prediction-valid CF a \emph{semantic shortcut} if it violates a survey applicability rule and loses its desired prediction after all inapplicable answers are reset to not applicable (N/A). Unlike shortcut learning, our diagnostic examines the explanation rather than model training. The model and all other features remain unchanged during the reset. Fig.~\ref{fig:diagnostic} illustrates this diagnostic.
 
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \begin{tikzpicture}[font=\scriptsize, box/.style={draw=oiGray, thick, rounded corners=2pt, align=center, minimum height=1.05cm, text width=2.75cm}, arr/.style={-{Stealth[length=2mm]}, thick}]
 \node[box] (q) {\textbf{Query} $x$\\Vig.\ recreation: No\\Minutes: N/A\\score 0.71 (high BP)};
@@ -105,7 +106,7 @@ A child is \emph{active} if all its applicability conditions are satisfied. Othe
 \item \textbf{K3 (Allowed values):} If a question is applicable, its answer must be within the allowed set of values (Table~\ref{tab:rules}). For example, reporting eight days of an activity per week violates K3.
 \end{itemize}
 Records with missing answers to applicable questions, including refused or unknown answers, were excluded from the cohort. K2 therefore describes our record representation, not a requirement of the survey itself. A record is \emph{semantically valid} if it passes K1--K3 and satisfies the domain constraints on root parents and ungrouped features. The search configuration ensures these additional domain constraints are satisfied. This means consistency with the questionnaire rules used in this study, not clinical feasibility or actionability.
-\begin{table}[t]
+\begin{table}[H]
 \caption{Survey dependency groups and allowed values when follow-up features are applicable}
 \label{tab:rules}
 \centering
@@ -163,11 +164,7 @@ For records that follow the survey rules, the reset and original encoding produc
 
 To test whether survey knowledge reduces semantic shortcuts, we compare three generators that share the same sampler and model (Fig.~\ref{fig:workflow}). \emph{Random matched} scores candidates unchanged; \emph{Filtering} rejects candidates that break the survey rules without scoring them; \emph{SK-DiCE} repairs candidates before scoring and returns only repaired states (Algorithm~\ref{alg:repair}).
 
-All three use DiCE Random~\cite{mothilal2020dice} with identical sampling ranges, settings and a per-query random seed derived from the model seed and person ID. We disable post-hoc sparsity, which reduces feature changes after generation. DiCE Random 0.12 starts with 100 copies of the query and samples one value per mutable feature for each row. Each sweep updates one randomly selected feature per row using its sampled value and sends all 100 rows for scoring. Features are selected with replacement, so changes accumulate.
-
-The search stops after at least two sweeps once four distinct valid rows are held, or after all 19 sweeps (one per mutable feature). If more than four valid rows are held, four are selected at random. Returned rows are scored again. DiCE uses $p_f \le 0.5$ internally, whereas our study requires $p_f < 0.5$. Tests verified that the three generators receive the same raw candidate sequence until their stopping points differ. To assess the contribution of each rule, we compare full SK-DiCE (K1--K3) with two variants: K1 only and K1+K2.
-
-\begin{figure}[t]
+\begin{figure}[H]
 \centering
 \input{fig_workflow.tex}
 \Description{Flow diagram. On the left, a ``Shared sampler'' box (DiCE Random sweeps, same seed and ranges per query) feeds three lanes. Top lane, ``Random matched'' (solid line): no rule check, goes straight to model evaluation. Middle lane, ``SK-DiCE'' (dotted line): repair inconsistent follow-up values, then model evaluation. Bottom lane, ``Filtering'' (dashed line): check K1-K3; rule-consistent candidates go to model evaluation, rule-breaking candidates go down to a box ``Rejected: 0 model evaluations''. On the right, a ``Model evaluation'' box: each scored row equals one evaluation, with a maximum of 1600 per query.}
@@ -175,7 +172,11 @@ The search stops after at least two sweeps once four distinct valid rows are hel
 \label{fig:workflow}
 \end{figure}
 
-\begin{algorithm}[t]
+All three use DiCE Random~\cite{mothilal2020dice} with identical sampling ranges, settings and a per-query random seed derived from the model seed and person ID. We disable post-hoc sparsity, which reduces feature changes after generation. DiCE Random 0.12 starts with 100 copies of the query and samples one value per mutable feature for each row. Each sweep updates one randomly selected feature per row using its sampled value and sends all 100 rows for scoring. Features are selected with replacement, so changes accumulate.
+
+The search stops after at least two sweeps once four distinct valid rows are held, or after all 19 sweeps (one per mutable feature). If more than four valid rows are held, four are selected at random. Returned rows are scored again. DiCE uses $p_f \le 0.5$ internally, whereas our study requires $p_f < 0.5$. Tests verified that the three generators receive the same raw candidate sequence until their stopping points differ. To assess the contribution of each rule, we compare full SK-DiCE (K1--K3) with two variants: K1 only and K1+K2.
+
+\begin{algorithm}[H]
 \caption{Rule-based candidate repair used by SK-DiCE}
 \label{alg:repair}
 \footnotesize
@@ -202,7 +203,7 @@ The repair does not change root parents, immutable or ungrouped features. A cand
 
 \paragraph{Experimental configuration.} Table~\ref{tab:setup} summarises the experimental settings. The experimental protocol was informed by exploratory experiments on 2017--2018 and frozen before main CF generation. The 2015--2016 cycle was reserved for replication.
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Experimental configuration. Each cycle is analysed separately, without pooling data or transferring models}
 \label{tab:setup}
 \centering
@@ -239,7 +240,7 @@ For paired differences, we classify results as \emph{equivalent} if the entire c
 
 \section{Results}
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Primary endpoint results under a budget of 1600 evaluations per query. Values are estimates and Bonferroni-adjusted 99.17\% confidence intervals per cell. Coverage is 100\% for DiCE Random, Random matched and SK-DiCE in every cell; $n$ denotes the number of queries}
 \label{tab:primary}
 \centering
@@ -269,18 +270,18 @@ Model & Encoding & 2017--2018 & $n$ & 2015--2016 & $n$ \\
 \end{tabular}
 \end{table}
 
-\begin{figure}[t]
+\subsection{RQ1: Semantic Shortcuts}
+\label{sec:rq1}
+
+\paragraph{Semantic shortcuts were common across both cycles.} More than half of the primary CFs returned by DiCE Random were shortcuts in every cell (Table~\ref{tab:primary}, E1). The lower bounds of the Bonferroni-adjusted intervals were 0.457--0.707 on 2017--2018 and 0.459--0.660 on 2015--2016, well above the 0.10 threshold (Fig.~\ref{fig:forest}). The result was Strong on both cycles and therefore Replicated. Zero encoding did not prevent shortcuts: SDR was 54--69\% on 2017--2018. On this cycle, NaN encoding gave higher SDR than zero for both classifiers (paired differences with 95\% intervals: RF $+0.084$ [0.007, 0.159]; XGB $+0.067$ [0.011, 0.122]).
+
+\begin{figure}[H]
 \centering
 \resizebox{0.85\textwidth}{!}{\input{fig_forest.tex}}
 \Description{Forest plot with one row per classifier-encoding cell (RF and XGB, each with zero, median and NaN encoding). The horizontal axis is the shortcut dependence rate of DiCE Random from 0 to 1. Each row has two intervals: 2017-2018 (filled circle, solid line) and 2015-2016 (open square, dashed line). A vertical gray dashed line marks the threshold 0.10. All twelve estimates lie between about 0.52 and 0.78, and every simultaneous 99.17 percent interval lies well to the right of the threshold (lowest lower bound about 0.46).}
 \caption{Replication of semantic shortcut dependence across the two NHANES cycles. Points show SDR estimates for DiCE Random, with Bonferroni-adjusted 99.17\% confidence intervals per cell. The vertical dashed line marks the predefined threshold of 0.10}
 \label{fig:forest}
 \end{figure}
-
-\subsection{RQ1: Semantic Shortcuts}
-\label{sec:rq1}
-
-\paragraph{Semantic shortcuts were common across both cycles.} More than half of the primary CFs returned by DiCE Random were shortcuts in every cell (Table~\ref{tab:primary}, E1). The lower bounds of the Bonferroni-adjusted intervals were 0.457--0.707 on 2017--2018 and 0.459--0.660 on 2015--2016, well above the 0.10 threshold (Fig.~\ref{fig:forest}). The result was Strong on both cycles and therefore Replicated. Zero encoding did not prevent shortcuts: SDR was 54--69\% on 2017--2018. On this cycle, NaN encoding gave higher SDR than zero for both classifiers (paired differences with 95\% intervals: RF $+0.084$ [0.007, 0.159]; XGB $+0.067$ [0.011, 0.122]).
 
 \paragraph{DiCE Genetic had lower SDR but also lower coverage.} Its SDR was 1.5--4.0\% on 2017--2018 and 4.3--18.8\% on 2015--2016, with coverage of 0.75--0.91 (Table~\ref{tab:coverage}). The generators differ in initialisation, evaluation counts and output selection. We cannot attribute the lower SDR to the search strategy alone.
 
@@ -290,7 +291,7 @@ Model & Encoding & 2017--2018 & $n$ & 2015--2016 & $n$ \\
 
 \subsection{RQ2: Knowledge-Guided Mitigation}
 
-\begin{table}[t]
+\begin{table}[H]
 \caption{Coverage and semantic-valid coverage (SVC) under a budget of 1600 model evaluations per query. Coverage counts queries with a prediction-valid CF; SVC also requires the primary CF to satisfy K1--K3. Values show the range across six classifier--encoding combinations per cycle}
 \label{tab:coverage}
 \centering
