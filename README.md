@@ -1,6 +1,6 @@
 # sk-dice-hypertension
 
-**Semantic Shortcuts in Clinical Counterfactual Explanations: A Knowledge-Guided Study of Structural Missingness** — RAIDS 2027 Short Paper.
+**When Counterfactuals Rely on Structural Missingness: Semantic Shortcuts in Health Survey Data** (tiêu đề cũ: *Semantic Shortcuts in Clinical Counterfactual Explanations: A Knowledge-Guided Study of Structural Missingness*) — AMI 2027 full paper (KEIS workshop, Springer CCIS). Trước đây nhắm RAIDS 2027 short paper; xem [`docs/SUBMISSION_PLAN_AMI2027.md`](docs/SUBMISSION_PLAN_AMI2027.md).
 
 Trạng thái: **Protocol v1.0 frozen** (tag `protocol-v1.0`) — prospectively frozen replication protocol informed by exploratory experiments. Đang ở G1.
 

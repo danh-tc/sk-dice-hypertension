@@ -4,7 +4,7 @@ Hướng dẫn cho agent (và người) thực hiện nghiên cứu trong repo n
 
 ## 0. Nhiệm vụ
 
-- Paper: *Semantic Shortcuts in Clinical Counterfactual Explanations: A Knowledge-Guided Study of Structural Missingness* — RAIDS 2027 Short Paper.
+- Paper: *When Counterfactuals Rely on Structural Missingness: Semantic Shortcuts in Health Survey Data* — AMI 2027 full paper (KEIS workshop, Springer CCIS; trước đây RAIDS 2027 short paper). Yêu cầu định dạng: `docs/SUBMISSION_PLAN_AMI2027.md`.
 - Main contribution: semantic shortcut identification và mechanism analysis (RQ1). Secondary: knowledge-guided mitigation (RQ2), là công cụ kiểm chứng cơ chế.
 - Agent đóng vai research engineer: hiện thực đúng protocol, chạy theo gate, báo cáo trung thực. Không tự mở rộng thành framework, không thêm RQ, classifier, dataset hay method ngoài protocol.
 
