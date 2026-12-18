@@ -200,36 +200,42 @@ The repair does not change root parents, immutable or ungrouped features. A cand
 \section{Experimental Setup}
 \label{sec:setup}
 
-\paragraph{Protocol.} This is a prospectively frozen, version-tagged protocol informed by exploratory experiments on the 2017--2018 cycle, not an independent preregistration; no exploratory outputs, models or queries were reused. The RQs, primary endpoints, thresholds, decision rules and analysis plan were tagged before any main-experiment CF was generated. Three changes were logged after the tag, all before any CF was generated: a data-loader fix, a guard for generators that never stop after the budget is spent, and dropping GeCo by author decision (Appendix~B). The unused 2015--2016 cycle is the most independent test.
-
-\paragraph{Data, models and distance.} Table~\ref{tab:setup} lists the configuration. The distance between a query $x$ and a CF $x'$ is the range-normalised L1 distance over the set $M$ of mutable features, computed in the canonical feature space and independently of how the model encodes N/A:
-\begin{equation}
-d(x,x') = \sum_{j \in M} \frac{|x_j - x'_j|}{r_j} ,
-\label{eq:l1}
-\end{equation}
-where $x_j$ is the value of feature $j$ (with N/A stored as 0) and $r_j$ is its range (maximum minus minimum) in the training data; a zero training range is replaced by 1. Smoking status is categorical: its term is 1 if the status differs (including a change to or from N/A) and 0 otherwise. Ties are broken by return order.
-
-\paragraph{Budget accounting.} One model evaluation is one row scored by the model, including the query and the final re-score of returned rows. Rows past the cap of 1600 are not scored but receive a non-valid score; a returned CF counts only if scored within the cap with $p_f<0.5$. DiCE Genetic's query-independent KD-tree setup (predictions on 3{,}558 training rows on 2017--2018; 3{,}781 on 2015--2016) is recorded separately, not in a query's budget. Rule checks and repairs are not model evaluations, so evaluation counts are not total computational cost.
+\paragraph{Experimental configuration.} Table~\ref{tab:setup} summarises the experimental settings. The experimental protocol was informed by exploratory experiments on 2017--2018 and frozen before main CF generation. The 2015--2016 cycle was reserved for replication.
 
 \begin{table}[t]
-\caption{Experimental configuration. Each cycle is analysed separately; data are never pooled and models are never transferred between cycles.}
+\caption{Experimental configuration. Each cycle is analysed separately, without pooling data or transferring models}
 \label{tab:setup}
 \centering
 \begin{tabular}{L{2.3cm}L{9.3cm}}
 \toprule
-Data & NHANES 2017--2018 (5{,}083 adults), 2015--2016 (5{,}402 adults); no medication or survey weights \\
-Label & high BP: mean systolic $\ge$140 or diastolic $\ge$90\,mmHg over available auscultatory readings; diastolic 0 counts as missing (Appendix~B) \\
-Encodings of N/A & \emph{zero} (N/A becomes 0); \emph{median} (median of valid training values of that child; mode for smoking status); \emph{NaN} (native missing value); smoking status is one-hot encoded \\
-Models & random forest (RF; 100 trees, minimum leaf size 5) and XGBoost (XGB; 120 trees, depth 3), giving 6 classifier--encoding \emph{cells}; stratified 70/30 split; five seeds; 30 models per cycle; test area under the ROC curve (AUROC) 0.72--0.76 (2017--2018) and 0.72--0.77 (2015--2016) \\
-Queries & test persons predicted high BP under all three encodings of the same classifier and seed; at most 200 per classifier and seed; frozen before any CF; desired class ``not high''. 2017--2018: 251 RF (175 people), 509 XGB (379 people). 2015--2016: 88 RF (65 people), 260 XGB (203 people). A person can be a query for several seeds, so intervals resample people \\
-Generators & DiCE 0.12: DiCE Random and DiCE Genetic (default settings, post-hoc sparsity on), plus the three matched generators (Fig.~\ref{fig:workflow}); up to four CFs per query \\
+Data & NHANES 2017--2018 (5{,}083 adults) and 2015--2016 (5{,}402 adults). Medication data and survey weights are not used \\
+Label & High BP: mean systolic BP $\ge$140\,mmHg or mean diastolic BP $\ge$90\,mmHg over available auscultatory readings. Diastolic 0 counts as missing (Appendix~B) \\
+Encodings & N/A is encoded as \emph{zero} (0), \emph{median} (median of valid training values of that child; mode for smoking status), or \emph{NaN} (native missing value). Smoking status is one-hot encoded \\
+Models & Random forest (RF: 100 trees, minimum leaf size 5) and XGBoost (XGB: 120 trees, depth 3). Two classifiers and three encodings form six cells. Stratified 70/30 train/test split with five seeds (42--46), giving 30 models per cycle. Test area under the ROC curve (AUROC): 0.72--0.76 (2017--2018) and 0.72--0.77 (2015--2016) \\
+Queries & Test persons predicted high BP under all three encodings of the same classifier and seed. Up to 200 per classifier and seed within each cycle, frozen before CF generation. Desired class: ``not high''. Query counts (unique people): 2017--2018: RF 251 (175), XGB 509 (379); 2015--2016: RF 88 (65), XGB 260 (203) \\
+Generators & Standard DiCE Random and DiCE Genetic (DiCE 0.12, default settings, post-hoc sparsity on), plus Random matched, Filtering and SK-DiCE (Fig.~\ref{fig:workflow}). Up to four CFs per query \\
 Budget & 1600 model evaluations per query \\
-Plausibility check & mean Gower-type L1 distance to the 5 nearest training rows in the model's input space; a CF is flagged if this exceeds the 95th percentile of the same distance for real test rows of that model \\
+Plausibility check & Mean Gower-type L1 distance to the five nearest training rows in the model's input space. A CF is flagged if its distance exceeds the 95th percentile of distances for real test rows of the same model \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Outcome measures and statistics.} \emph{Coverage} is the share of queries for which a generator returns at least one prediction-valid CF. \emph{Semantic-valid coverage} (SVC) is the share of all queries whose primary CF is also semantically valid. The frozen primary endpoints are E1 (RQ1), the SDR of the two standard generators, DiCE Random and DiCE Genetic, in each cell, and E2 (RQ2), the paired difference in SVC between SK-DiCE and Random matched on the same queries. We use a person-level bootstrap (2000 resamples) and Bonferroni simultaneous 99.17\% intervals over the six cells. The frozen decision rules are applied in the order given. \emph{E1:} \emph{Strong} if the lower bound of the SDR of DiCE Random is at least 0.10 in all six cells; otherwise \emph{Narrowed} if DiCE Random or DiCE Genetic has an estimate of at least 0.10 and a lower bound above 0.05 in at least four cells; otherwise \emph{Hold}. On 2015--2016, the result is \emph{Replicated} if this rule gives Strong or Narrowed in the same direction as on 2017--2018. \emph{Paired differences} (band 0.05): \emph{equivalent} if the whole interval lies within $[-0.05, 0.05]$; otherwise \emph{better} if the lower bound is above 0 and the estimate is at least 0.05; otherwise \emph{worse} if the upper bound is below 0 and the estimate is at most $-0.05$; otherwise \emph{inconclusive}. The thresholds 0.10 and 0.05 are practical-relevance criteria chosen for this study, not general standards. Secondary contrasts use 95\% intervals.
+\paragraph{CF selection and distance.} We select the closest prediction-valid returned CF as the primary CF. To ensure that distance is comparable across encodings, we compute range-normalised L1 distance in the canonical feature space over the set of mutable features $M$:
+\begin{equation}
+d(x,x') = \sum_{j \in M} \frac{|x_j - x'_j|}{r_j} ,
+\label{eq:l1}
+\end{equation}
+where $x_j$ and $x'_j$ are the feature values of the query and CF, respectively, with N/A stored as 0. The training range $r_j$ is the maximum minus the minimum, or 1 if the range is zero. For categorical smoking status, the distance term is 0 for identical values and 1 for different values, including N/A. Ties are broken by return order.
+
+\paragraph{Search budget.} Each generator has a maximum of 1600 model evaluations per query. One evaluation is one row scored by the model, including the query and re-scoring of returned rows. Beyond the cap, rows receive a non-valid score without model evaluation. A returned CF counts only if verified with $p_f<0.5$ within the budget. DiCE Genetic requires a separate KD-tree setup, scoring 3{,}558 training rows on 2017--2018 and 3{,}781 on 2015--2016. These costs are recorded separately. Rule checks and repairs do not count towards the evaluation budget; equal budgets do not imply equal total computational cost.
+
+\paragraph{Evaluation metrics.} We evaluate RQ1 using SDR, which measures how often prediction-valid primary CFs depend on semantic shortcuts. For RQ2, we use \emph{semantic-valid coverage} (SVC), the proportion of all queries with a semantically valid primary CF. The primary endpoints are E1: SDR of each standard generator in each cell; and E2: the paired difference in SVC between SK-DiCE and Random matched at 1600 evaluations. We also report coverage, the proportion of all queries with at least one prediction-valid returned CF.
+
+\paragraph{Statistical analysis.} Since a person may appear under multiple seeds, we use a person-level bootstrap with 2000 resamples, keeping all queries of each sampled person across seeds. For each primary comparison across six cells, Bonferroni correction gives a confidence level of 99.17\% per cell (nominal 95\% simultaneous confidence level). Secondary comparisons use 95\% confidence intervals.
+
+\paragraph{Decision criteria.} For E1, the result is \emph{Strong} if the SDR lower bound of DiCE Random is at least 0.10 in all six cells; otherwise \emph{Narrowed} if either standard generator has an estimate of at least 0.10 and a lower bound above 0.05 in at least four cells; otherwise \emph{Hold}. The result is \emph{Replicated} on 2015--2016 if the same rule gives Strong or Narrowed in the same direction as on 2017--2018.
+
+For paired differences, we classify results as \emph{equivalent} if the entire confidence interval lies within $[-0.05,0.05]$; otherwise \emph{better} if the lower bound is above 0 and the estimate is at least 0.05; otherwise \emph{worse} if the upper bound is below 0 and the estimate is at most $-0.05$; otherwise \emph{inconclusive}. These thresholds are practical-relevance criteria chosen for this study, not general standards.
 
 \section{Results}
 
